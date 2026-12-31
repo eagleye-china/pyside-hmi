@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_led",
+  "kind": "Industrial",
+  "category": "状态指示",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiLed.qml",
+  "displayName": "LED 指示灯",
+  "thumbnail": "icons/led.svg",
+  "defaultSize": { "w": 90, "h": 28 },
+  "ports": [],
+  "properties": {
+    "on": { "type": "bool", "default": true, "group": "状态" },
+    "label": { "type": "string", "default": "运行", "group": "常规" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] }
+  },
+  "bindings": { "on": "tag:on", "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": {},
+  "a11y": { "role": "indicator", "label": "LED 指示灯" },
+  "perf": { "maxInstances": 2000, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

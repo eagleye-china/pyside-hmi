@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_line",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiLine.qml",
+  "displayName": "直线",
+  "thumbnail": "icons/line.svg",
+  "defaultSize": { "w": 120, "h": 20 },
+  "ports": [
+    { "id": "start", "side": "left", "role": "anchor" },
+    { "id": "end", "side": "right", "role": "anchor" }
+  ],
+  "properties": {
+    "x1": { "type": "number", "default": 0, "group": "几何" },
+    "y1": { "type": "number", "default": 10, "group": "几何" },
+    "x2": { "type": "number", "default": 120, "group": "几何" },
+    "y2": { "type": "number", "default": 10, "group": "几何" },
+    "stroke": { "type": "token", "default": "NovaTheme.outlineStrong", "group": "外观" },
+    "strokeWidth": { "type": "number", "default": 2, "group": "外观" }
+  },
+  "bindings": {},
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "graphic", "label": "直线图元" },
+  "perf": { "maxInstances": 2000, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

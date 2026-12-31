@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nova.local/hmi/schemas/symbol-manifest-1.0.0.json",
+  "title": "Nova HMI Symbol Manifest 1.0.0",
+  "type": "object",
+  "required": ["schemaVersion", "id", "kind", "category", "version", "qmlComponent", "displayName", "a11y", "perf"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+    "kind": { "enum": ["Primitive", "Industrial", "Composite"] },
+    "category": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "qmlComponent": { "type": "string", "pattern": "^[A-Za-z0-9_/.-]+\\.qml$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "thumbnail": { "type": "string" },
+    "defaultSize": {
+      "type": "object",
+      "required": ["w", "h"],
+      "properties": { "w": { "type": "number", "exclusiveMinimum": 0 }, "h": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "side"],
+        "properties": {
+          "id": { "type": "string" },
+          "side": { "enum": ["left", "right", "top", "bottom"] },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "properties": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "enum": ["string", "number", "bool", "token", "color", "enum", "var"] },
+          "default": {},
+          "group": { "type": "string" },
+          "unit": { "type": "string" },
+          "choices": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "bindings": { "type": "object", "additionalProperties": { "type": "string" } },
+    "stateSlots": { "type": "array", "items": { "type": "string" } },
+    "actions": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+    "a11y": {
+      "type": "object",
+      "required": ["role", "label"],
+      "properties": {
+        "role": { "enum": ["group", "button", "image", "text", "meter", "indicator", "container", "graphic"] },
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "perf": {
+      "type": "object",
+      "required": ["maxInstances"],
+      "properties": {
+        "maxInstances": { "type": "integer", "exclusiveMinimum": 0 },
+        "flags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+(@(\\^)?\\d+\\.\\d+\\.\\d+)?$" }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# src/pyside_hmi/qml/Nova/HMI/Canvas/qmldir
+# Nova.HMI.Canvas 模块导出清单（L4 画布引擎）
+module Nova.HMI.Canvas
+Viewport 1.0 Viewport.qml
+SelectionOverlay 1.0 SelectionOverlay.qml
+RuntimeSurface 1.0 RuntimeSurface.qml

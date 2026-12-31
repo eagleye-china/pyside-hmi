@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_rect",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiRect.qml",
+  "displayName": "矩形",
+  "thumbnail": "icons/rect.svg",
+  "defaultSize": { "w": 120, "h": 80 },
+  "ports": [],
+  "properties": {
+    "fill": { "type": "token", "default": "NovaTheme.surface", "group": "外观" },
+    "stroke": { "type": "token", "default": "NovaTheme.outline", "group": "外观" },
+    "borderWidth": { "type": "number", "default": 1, "group": "外观" },
+    "radius": { "type": "number", "default": 0, "group": "几何" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "数据", "choices": ["normal", "warning", "fault", "offline"] }
+  },
+  "bindings": { "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": {},
+  "a11y": { "role": "graphic", "label": "矩形图元" },
+  "perf": { "maxInstances": 2000, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

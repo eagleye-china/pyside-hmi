@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_svg_image",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiSvgImage.qml",
+  "displayName": "SVG 图元",
+  "thumbnail": "icons/svg.svg",
+  "defaultSize": { "w": 120, "h": 120 },
+  "ports": [],
+  "properties": {
+    "source": { "type": "string", "default": "", "group": "常规" },
+    "fillMode": { "type": "enum", "default": "PreserveAspectFit", "group": "外观", "choices": ["PreserveAspectFit", "PreserveAspectCrop", "Stretch"] },
+    "asynchronous": { "type": "bool", "default": true, "group": "性能" }
+  },
+  "bindings": {},
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "image", "label": "SVG 图元" },
+  "perf": { "maxInstances": 500, "flags": ["viewport-cullable", "asset-backed"] },
+  "dependencies": []
+}

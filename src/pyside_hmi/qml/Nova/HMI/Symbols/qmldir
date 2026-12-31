@@ -1,0 +1,31 @@
+# src/pyside_hmi/qml/Nova/HMI/Symbols/qmldir
+# Nova.HMI.Symbols 模块导出清单（P0：21 图元 + 工业安全色单例）
+module Nova.HMI.Symbols
+singleton HmiSafetyPalette 1.0 HmiSafetyPalette.qml
+
+# L1 基础图元（12）
+HmiRect 1.0 Primitives/HmiRect.qml
+HmiRoundedRect 1.0 Primitives/HmiRoundedRect.qml
+HmiEllipse 1.0 Primitives/HmiEllipse.qml
+HmiLine 1.0 Primitives/HmiLine.qml
+HmiPolyline 1.0 Primitives/HmiPolyline.qml
+HmiPolygon 1.0 Primitives/HmiPolygon.qml
+HmiText 1.0 Primitives/HmiText.qml
+HmiImage 1.0 Primitives/HmiImage.qml
+HmiSvgImage 1.0 Primitives/HmiSvgImage.qml
+HmiPushButton 1.0 Primitives/HmiPushButton.qml
+HmiLinearProgress 1.0 Primitives/HmiLinearProgress.qml
+HmiGroupContainer 1.0 Primitives/HmiGroupContainer.qml
+
+# L2 工业图元（8 · P0 高频切片）
+HmiGauge 1.0 Industrial/HmiGauge.qml
+HmiMultiTrend 1.0 Industrial/HmiMultiTrend.qml
+HmiTankLevel 1.0 Industrial/HmiTankLevel.qml
+HmiValveBall 1.0 Industrial/HmiValveBall.qml
+HmiPump 1.0 Industrial/HmiPump.qml
+HmiTowerLight 1.0 Industrial/HmiTowerLight.qml
+HmiLed 1.0 Industrial/HmiLed.qml
+HmiStateButton 1.0 Industrial/HmiStateButton.qml
+
+# L3 行业复合图元（1）
+ElectrolyticCell 1.0 Composite/ElectrolyticCell.qml

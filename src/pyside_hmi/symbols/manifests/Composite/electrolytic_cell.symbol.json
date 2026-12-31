@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.electrolytic_cell",
+  "kind": "Composite",
+  "category": "铝电解",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Composite/ElectrolyticCell.qml",
+  "displayName": "电解槽单元",
+  "thumbnail": "icons/electrolytic_cell.svg",
+  "defaultSize": { "w": 260, "h": 200 },
+  "ports": [
+    { "id": "power_in", "side": "left", "role": "energy" },
+    { "id": "status_out", "side": "right", "role": "signal" }
+  ],
+  "properties": {
+    "cellName": { "type": "string", "default": "1# 电解槽", "group": "常规" },
+    "voltage": { "type": "number", "default": 4.10, "unit": "V", "group": "数据" },
+    "temperature": { "type": "number", "default": 960.0, "unit": "°C", "group": "数据" },
+    "statusText": { "type": "string", "default": "运行正常", "group": "状态" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] },
+    "voltageMax": { "type": "number", "default": 4.5, "unit": "V", "group": "量程" }
+  },
+  "bindings": { "voltage": "tag:voltage", "temperature": "tag:temperature", "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": { "onClick": ["navigate:cell_detail"] },
+  "a11y": { "role": "group", "label": "铝电解槽单元" },
+  "perf": { "maxInstances": 200, "flags": ["viewport-cullable"] },
+  "dependencies": [
+    "basic.hmi_rect@^1.0.0",
+    "basic.hmi_text@^1.0.0",
+    "basic.hmi_linear_progress@^1.0.0",
+    "industry.hmi_led@^1.0.0"
+  ]
+}

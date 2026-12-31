@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_image",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiImage.qml",
+  "displayName": "位图",
+  "thumbnail": "icons/image.svg",
+  "defaultSize": { "w": 160, "h": 120 },
+  "ports": [],
+  "properties": {
+    "source": { "type": "string", "default": "", "group": "常规" },
+    "fillMode": { "type": "enum", "default": "PreserveAspectFit", "group": "外观", "choices": ["PreserveAspectFit", "PreserveAspectCrop", "Stretch", "Tile"] },
+    "opacityValue": { "type": "number", "default": 1, "group": "外观" }
+  },
+  "bindings": {},
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "image", "label": "位图图元" },
+  "perf": { "maxInstances": 500, "flags": ["viewport-cullable", "asset-backed"] },
+  "dependencies": []
+}

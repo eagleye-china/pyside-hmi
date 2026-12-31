@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifest": {
+    "id": "al-electrolysis",
+    "name": "铝电解监控工程 · P1 全语义垂直切片",
+    "theme": "deepspace",
+    "canvasBase": { "width": 1920, "height": 1080 },
+    "hmiApiBaseline": "1.0.0"
+  },
+  "connections": [
+    { "id": "sim", "kind": "simulator", "pollHz": 10 },
+    { "id": "plc1", "kind": "modbus-tcp", "host": "127.0.0.1", "port": 502,
+      "reconnect": { "strategy": "exponential", "maxMs": 30000 } }
+  ],
+  "symbolTypes": [
+    { "id": "industry.electrolytic_cell", "version": "1.0.0", "source": "system" },
+    { "id": "industry.hmi_gauge", "version": "1.0.0", "source": "system" },
+    { "id": "industry.hmi_state_button", "version": "1.0.0", "source": "system" },
+    { "id": "industry.hmi_tower_light", "version": "1.0.0", "source": "system" },
+    { "id": "basic.hmi_text", "version": "1.0.0", "source": "system" }
+  ],
+  "variables": [
+    { "id": "voltage", "type": "float", "group": "电解槽/1#", "unit": "V",
+      "value": 4.10, "connection": "sim", "address": "sim:voltage", "deadband": 0.005,
+      "sim": { "wave": "random", "min": 4.0, "max": 4.35 } },
+    { "id": "temperature", "type": "float", "group": "电解槽/1#", "unit": "°C",
+      "value": 960.0, "connection": "sim", "address": "sim:temperature", "deadband": 0.5,
+      "sim": { "wave": "sine", "min": 955, "max": 965, "period": 60 } },
+    { "id": "cmd_start", "type": "bool", "group": "电解槽/1#/命令",
+      "value": false, "connection": "plc1", "address": "40001" }
+  ],
+  "alarms": [
+    { "id": "high_voltage", "variable": "voltage", "kind": "analog",
+      "condition": "voltage > 4.2", "priority": 2, "ackRequired": true,
+      "category": "工艺", "message": "1# 电解槽电压偏高" },
+    { "id": "cell_started", "variable": "cmd_start", "kind": "discrete",
+      "condition": "cmd_start == true", "priority": 5, "ackRequired": false,
+      "category": "操作", "message": "1# 电解槽启动命令已下发" }
+  ],
+  "screens": [
+    {
+      "id": "master_default", "name": "通用画面母版", "kind": "master",
+      "grid": { "size": 10, "visible": true, "snap": true },
+      "elements": []
+    },
+    {
+      "id": "cell_1", "name": "1# 电解槽", "kind": "base",
+      "masterId": "master_default",
+      "grid": { "size": 10, "visible": true, "snap": true },
+      "elements": [
+        {
+          "id": "cell_title", "typeId": "basic.hmi_text", "typeVersion": "1.0.0",
+          "symbolMode": "follow",
+          "x": 80, "y": 60, "w": 400, "h": 36, "z": 1,
+          "props": { "text": "1# 电解槽 · 实时监控", "fontSize": 22, "bold": true }
+        },
+        {
+          "id": "cell_symbol", "typeId": "industry.electrolytic_cell", "typeVersion": "1.0.0",
+          "symbolMode": "follow",
+          "x": 80, "y": 120, "w": 260, "h": 200, "z": 2,
+          "props": { "cellName": "1# 电解槽" },
+          "bindings": { "voltage": "voltage", "temperature": "temperature" },
+          "stateRules": [
+            { "when": "voltage > 4.2", "priority": 10,
+              "overrides": { "statusText": "电压偏高", "stateSlot": "warning" },
+              "description": "过压预警" },
+            { "when": "voltage <= 4.2", "priority": 1,
+              "overrides": { "statusText": "运行正常", "stateSlot": "normal" } }
+          ],
+          "actions": { "clicked": [{ "kind": "navigate", "target": "popup_alarm" }] },
+          "security": { "writeRole": "operator", "confirm": false }
+        },
+        {
+          "id": "cell_gauge", "typeId": "industry.hmi_gauge", "typeVersion": "1.0.0",
+          "symbolMode": "follow",
+          "x": 380, "y": 120, "w": 180, "h": 180, "z": 2,
+          "props": { "title": "槽电压", "minValue": 3.5, "maxValue": 4.5, "unit": "V",
+                     "warningThreshold": 4.2, "dangerThreshold": 4.35 },
+          "bindings": { "value": "voltage" }
+        },
+        {
+          "id": "cell_tower", "typeId": "industry.hmi_tower_light", "typeVersion": "1.0.0",
+          "symbolMode": "follow",
+          "x": 600, "y": 120, "w": 48, "h": 120, "z": 2,
+          "props": { "stateSlot": "normal", "active": true },
+          "stateRules": [
+            { "when": "voltage > 4.35", "priority": 20, "overrides": { "stateSlot": "fault" } },
+            { "when": "voltage > 4.2", "priority": 10, "overrides": { "stateSlot": "warning" } }
+          ]
+        },
+        {
+          "id": "btn_start", "typeId": "industry.hmi_state_button", "typeVersion": "1.0.0",
+          "symbolMode": "follow",
+          "x": 80, "y": 340, "w": 140, "h": 44, "z": 2,
+          "props": { "text": "启动 1# 槽" },
+          "actions": { "clicked": [{ "kind": "setTag", "tag": "cmd_start", "value": true }] },
+          "security": { "writeRole": "engineer", "confirm": true }
+        }
+      ]
+    },
+    {
+      "id": "popup_alarm", "name": "报警详情弹窗", "kind": "popup",
+      "grid": { "size": 10, "visible": false, "snap": true },
+      "elements": []
+    }
+  ]
+}

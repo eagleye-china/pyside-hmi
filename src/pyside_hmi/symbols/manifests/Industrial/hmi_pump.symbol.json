@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_pump",
+  "kind": "Industrial",
+  "category": "工艺流程",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiPump.qml",
+  "displayName": "离心泵",
+  "thumbnail": "icons/pump.svg",
+  "defaultSize": { "w": 90, "h": 90 },
+  "ports": [
+    { "id": "inlet", "side": "left", "role": "process" },
+    { "id": "outlet", "side": "right", "role": "process" }
+  ],
+  "properties": {
+    "running": { "type": "bool", "default": true, "group": "数据" },
+    "speed": { "type": "number", "default": 1450, "group": "数据", "unit": "rpm" },
+    "label": { "type": "string", "default": "P-101", "group": "常规" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] }
+  },
+  "bindings": { "running": "tag:running", "speed": "tag:speed", "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": {},
+  "a11y": { "role": "indicator", "label": "离心泵图元" },
+  "perf": { "maxInstances": 300, "flags": ["viewport-cullable", "canvas-rendered"] },
+  "dependencies": []
+}

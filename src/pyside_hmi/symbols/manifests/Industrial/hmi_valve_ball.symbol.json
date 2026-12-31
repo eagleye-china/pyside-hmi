@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_valve_ball",
+  "kind": "Industrial",
+  "category": "工艺流程",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiValveBall.qml",
+  "displayName": "球阀",
+  "thumbnail": "icons/valve.svg",
+  "defaultSize": { "w": 80, "h": 60 },
+  "ports": [
+    { "id": "inlet", "side": "left", "role": "process" },
+    { "id": "outlet", "side": "right", "role": "process" }
+  ],
+  "properties": {
+    "open": { "type": "bool", "default": true, "group": "数据" },
+    "position": { "type": "number", "default": 1, "group": "数据" },
+    "label": { "type": "string", "default": "V-101", "group": "常规" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] }
+  },
+  "bindings": { "open": "tag:open", "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": { "clicked": ["setTag:toggle"] },
+  "a11y": { "role": "indicator", "label": "球阀图元" },
+  "perf": { "maxInstances": 500, "flags": ["viewport-cullable", "canvas-rendered"] },
+  "dependencies": []
+}

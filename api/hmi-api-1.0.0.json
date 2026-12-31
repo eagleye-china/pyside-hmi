@@ -1,0 +1,412 @@
+{
+  "schema": "hmi-api",
+  "apiVersion": "1.0.0",
+  "types": {
+    "basic.hmi_ellipse": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiEllipse.qml",
+      "properties": [
+        "borderWidth",
+        "fill",
+        "stroke"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_group_container": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiGroupContainer.qml",
+      "properties": [
+        "fill",
+        "radius",
+        "stroke",
+        "title"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": [
+        "basic.hmi_rect@^1.0.0",
+        "basic.hmi_text@^1.0.0"
+      ]
+    },
+    "basic.hmi_image": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiImage.qml",
+      "properties": [
+        "fillMode",
+        "opacityValue",
+        "source"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_line": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiLine.qml",
+      "properties": [
+        "stroke",
+        "strokeWidth",
+        "x1",
+        "x2",
+        "y1",
+        "y2"
+      ],
+      "ports": [
+        "start",
+        "end"
+      ],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_linear_progress": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiLinearProgress.qml",
+      "properties": [
+        "modelValue",
+        "rounded",
+        "stripe",
+        "tint",
+        "trackColor"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_polygon": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiPolygon.qml",
+      "properties": [
+        "fill",
+        "points",
+        "stroke",
+        "strokeWidth"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_polyline": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiPolyline.qml",
+      "properties": [
+        "closed",
+        "points",
+        "stroke",
+        "strokeWidth"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_push_button": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiPushButton.qml",
+      "properties": [
+        "a11yLabel",
+        "disable",
+        "text",
+        "tint",
+        "variant"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_rect": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiRect.qml",
+      "properties": [
+        "borderWidth",
+        "fill",
+        "radius",
+        "stateSlot",
+        "stroke"
+      ],
+      "ports": [],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    },
+    "basic.hmi_rounded_rect": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiRoundedRect.qml",
+      "properties": [
+        "borderWidth",
+        "fill",
+        "radius",
+        "stateSlot",
+        "stroke"
+      ],
+      "ports": [],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": [
+        "basic.hmi_rect@^1.0.0"
+      ]
+    },
+    "basic.hmi_svg_image": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiSvgImage.qml",
+      "properties": [
+        "asynchronous",
+        "fillMode",
+        "source"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "basic.hmi_text": {
+      "kind": "Primitive",
+      "category": "基础图元",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiText.qml",
+      "properties": [
+        "align",
+        "bold",
+        "color",
+        "fontSize",
+        "text"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "industry.electrolytic_cell": {
+      "kind": "Composite",
+      "category": "铝电解",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Composite/ElectrolyticCell.qml",
+      "properties": [
+        "cellName",
+        "stateSlot",
+        "statusText",
+        "temperature",
+        "voltage",
+        "voltageMax"
+      ],
+      "ports": [
+        "power_in",
+        "status_out"
+      ],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": [
+        "basic.hmi_rect@^1.0.0",
+        "basic.hmi_text@^1.0.0",
+        "basic.hmi_linear_progress@^1.0.0",
+        "industry.hmi_led@^1.0.0"
+      ]
+    },
+    "industry.hmi_gauge": {
+      "kind": "Industrial",
+      "category": "工业仪表",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiGauge.qml",
+      "properties": [
+        "dangerThreshold",
+        "decimals",
+        "maxValue",
+        "minValue",
+        "stateSlot",
+        "title",
+        "unit",
+        "value",
+        "warningThreshold"
+      ],
+      "ports": [],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    },
+    "industry.hmi_led": {
+      "kind": "Industrial",
+      "category": "状态指示",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiLed.qml",
+      "properties": [
+        "label",
+        "on",
+        "stateSlot"
+      ],
+      "ports": [],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    },
+    "industry.hmi_multi_trend": {
+      "kind": "Industrial",
+      "category": "工业趋势",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiMultiTrend.qml",
+      "properties": [
+        "channels",
+        "gridLines",
+        "showLegend",
+        "title",
+        "xRange",
+        "yMax",
+        "yMin"
+      ],
+      "ports": [],
+      "stateSlots": [],
+      "dependencies": []
+    },
+    "industry.hmi_pump": {
+      "kind": "Industrial",
+      "category": "工艺流程",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiPump.qml",
+      "properties": [
+        "label",
+        "running",
+        "speed",
+        "stateSlot"
+      ],
+      "ports": [
+        "inlet",
+        "outlet"
+      ],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    },
+    "industry.hmi_state_button": {
+      "kind": "Industrial",
+      "category": "状态指示",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiStateButton.qml",
+      "properties": [
+        "a11yLabel",
+        "disable",
+        "stateSlot",
+        "text"
+      ],
+      "ports": [],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": [
+        "basic.hmi_push_button@^1.0.0"
+      ]
+    },
+    "industry.hmi_tank_level": {
+      "kind": "Industrial",
+      "category": "工艺流程",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiTankLevel.qml",
+      "properties": [
+        "dangerThreshold",
+        "level",
+        "stateSlot",
+        "title",
+        "unit",
+        "warningThreshold"
+      ],
+      "ports": [
+        "inlet",
+        "outlet"
+      ],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    },
+    "industry.hmi_tower_light": {
+      "kind": "Industrial",
+      "category": "状态指示",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiTowerLight.qml",
+      "properties": [
+        "active",
+        "stateSlot"
+      ],
+      "ports": [],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    },
+    "industry.hmi_valve_ball": {
+      "kind": "Industrial",
+      "category": "工艺流程",
+      "version": "1.0.0",
+      "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiValveBall.qml",
+      "properties": [
+        "label",
+        "open",
+        "position",
+        "stateSlot"
+      ],
+      "ports": [
+        "inlet",
+        "outlet"
+      ],
+      "stateSlots": [
+        "normal",
+        "warning",
+        "fault",
+        "offline"
+      ],
+      "dependencies": []
+    }
+  },
+  "fingerprint": "485f322758ad"
+}

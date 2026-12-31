@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_state_button",
+  "kind": "Industrial",
+  "category": "状态指示",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiStateButton.qml",
+  "displayName": "工业状态按钮",
+  "thumbnail": "icons/state_button.svg",
+  "defaultSize": { "w": 120, "h": 40 },
+  "ports": [],
+  "properties": {
+    "text": { "type": "string", "default": "启动", "group": "常规" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] },
+    "disable": { "type": "bool", "default": false, "group": "权限" },
+    "a11yLabel": { "type": "string", "default": "工业状态按钮", "group": "无障碍" }
+  },
+  "bindings": { "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": { "clicked": ["setTag:command", "confirm:write"] },
+  "a11y": { "role": "button", "label": "工业状态按钮" },
+  "perf": { "maxInstances": 500, "flags": ["viewport-cullable"] },
+  "dependencies": ["basic.hmi_push_button@^1.0.0"]
+}

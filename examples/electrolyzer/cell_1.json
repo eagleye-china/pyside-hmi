@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifest": {
+    "id": "al-electrolysis",
+    "name": "铝电解监控工程 · P0 垂直切片",
+    "theme": "deepspace",
+    "canvasBase": { "width": 1920, "height": 1080 },
+    "hmiApiBaseline": "1.0.0"
+  },
+  "variables": [
+    { "id": "voltage", "type": "float", "group": "电解槽/1#", "unit": "V",
+      "value": 4.10, "connection": "sim", "address": "sim:voltage", "deadband": 0.005,
+      "sim": { "wave": "random", "min": 4.0, "max": 4.3 } },
+    { "id": "temperature", "type": "float", "group": "电解槽/1#", "unit": "°C",
+      "value": 960.0, "connection": "sim", "address": "sim:temperature",
+      "sim": { "wave": "sine", "min": 955, "max": 965, "period": 60 } }
+  ],
+  "screens": [
+    {
+      "id": "cell_1",
+      "name": "1# 电解槽",
+      "kind": "base",
+      "grid": { "size": 10, "visible": true, "snap": true },
+      "elements": [
+        {
+          "id": "cell_title", "typeId": "basic.hmi_text", "typeVersion": "1.0.0",
+          "x": 80, "y": 60, "w": 400, "h": 36, "z": 1,
+          "props": { "text": "1# 电解槽 · 实时监控", "fontSize": 22, "bold": true }
+        },
+        {
+          "id": "cell_symbol", "typeId": "industry.electrolytic_cell", "typeVersion": "1.0.0",
+          "x": 80, "y": 120, "w": 260, "h": 200, "z": 2,
+          "props": { "cellName": "1# 电解槽" },
+          "bindings": { "voltage": "voltage", "temperature": "temperature" }
+        },
+        {
+          "id": "cell_gauge", "typeId": "industry.hmi_gauge", "typeVersion": "1.0.0",
+          "x": 380, "y": 120, "w": 180, "h": 180, "z": 2,
+          "props": { "title": "槽电压", "minValue": 3.5, "maxValue": 4.5, "unit": "V",
+                     "warningThreshold": 4.2, "dangerThreshold": 4.35 },
+          "bindings": { "value": "voltage" }
+        },
+        {
+          "id": "cell_tower", "typeId": "industry.hmi_tower_light", "typeVersion": "1.0.0",
+          "x": 600, "y": 120, "w": 48, "h": 120, "z": 2,
+          "props": { "stateSlot": "normal", "active": true }
+        },
+        {
+          "id": "cell_led", "typeId": "industry.hmi_led", "typeVersion": "1.0.0",
+          "x": 80, "y": 340, "w": 120, "h": 28, "z": 2,
+          "props": { "label": "运行正常", "on": true, "stateSlot": "normal" }
+        }
+      ]
+    }
+  ]
+}

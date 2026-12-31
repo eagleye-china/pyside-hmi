@@ -1,0 +1,10 @@
+# src/pyside_hmi/qml/Nova/HMI/Studio/qmldir
+# Nova.HMI.Studio 模块导出清单（L5 设计器：图元库拖拽 / 属性检查器 / 落点虚影 / 图层树 / 多画面标签 / 快捷键与命令面板）
+module Nova.HMI.Studio
+SymbolLibraryPanel 1.0 SymbolLibraryPanel.qml
+PropertyInspector 1.0 PropertyInspector.qml
+DropGhost 1.0 DropGhost.qml
+LayerTreePanel 1.0 LayerTreePanel.qml
+ScreenTabBar 1.0 ScreenTabBar.qml
+StudioShortcutHandler 1.0 StudioShortcutHandler.qml
+CommandPalette 1.0 CommandPalette.qml

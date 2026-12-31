@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_tank_level",
+  "kind": "Industrial",
+  "category": "工艺流程",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiTankLevel.qml",
+  "displayName": "液位罐",
+  "thumbnail": "icons/tank.svg",
+  "defaultSize": { "w": 120, "h": 180 },
+  "ports": [
+    { "id": "inlet", "side": "top", "role": "process" },
+    { "id": "outlet", "side": "bottom", "role": "process" }
+  ],
+  "properties": {
+    "level": { "type": "number", "default": 60, "group": "数据", "unit": "%" },
+    "unit": { "type": "string", "default": "%", "group": "常规" },
+    "title": { "type": "string", "default": "液位罐", "group": "常规" },
+    "warningThreshold": { "type": "number", "default": 80, "group": "报警" },
+    "dangerThreshold": { "type": "number", "default": 95, "group": "报警" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] }
+  },
+  "bindings": { "level": "tag:level", "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": {},
+  "a11y": { "role": "meter", "label": "工业液位罐" },
+  "perf": { "maxInstances": 200, "flags": ["viewport-cullable", "canvas-rendered"] },
+  "dependencies": []
+}

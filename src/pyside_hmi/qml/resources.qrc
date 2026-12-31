@@ -1,0 +1,40 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/nova_hmi">
+    <file alias="Nova/HMI/Symbols/qmldir">Nova/HMI/Symbols/qmldir</file>
+    <file alias="Nova/HMI/Symbols/HmiSafetyPalette.qml">Nova/HMI/Symbols/HmiSafetyPalette.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiRect.qml">Nova/HMI/Symbols/Primitives/HmiRect.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiRoundedRect.qml">Nova/HMI/Symbols/Primitives/HmiRoundedRect.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiEllipse.qml">Nova/HMI/Symbols/Primitives/HmiEllipse.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiLine.qml">Nova/HMI/Symbols/Primitives/HmiLine.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiPolyline.qml">Nova/HMI/Symbols/Primitives/HmiPolyline.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiPolygon.qml">Nova/HMI/Symbols/Primitives/HmiPolygon.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiText.qml">Nova/HMI/Symbols/Primitives/HmiText.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiImage.qml">Nova/HMI/Symbols/Primitives/HmiImage.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiSvgImage.qml">Nova/HMI/Symbols/Primitives/HmiSvgImage.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiPushButton.qml">Nova/HMI/Symbols/Primitives/HmiPushButton.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiLinearProgress.qml">Nova/HMI/Symbols/Primitives/HmiLinearProgress.qml</file>
+    <file alias="Nova/HMI/Symbols/Primitives/HmiGroupContainer.qml">Nova/HMI/Symbols/Primitives/HmiGroupContainer.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiGauge.qml">Nova/HMI/Symbols/Industrial/HmiGauge.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiMultiTrend.qml">Nova/HMI/Symbols/Industrial/HmiMultiTrend.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiTankLevel.qml">Nova/HMI/Symbols/Industrial/HmiTankLevel.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiValveBall.qml">Nova/HMI/Symbols/Industrial/HmiValveBall.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiPump.qml">Nova/HMI/Symbols/Industrial/HmiPump.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiTowerLight.qml">Nova/HMI/Symbols/Industrial/HmiTowerLight.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiLed.qml">Nova/HMI/Symbols/Industrial/HmiLed.qml</file>
+    <file alias="Nova/HMI/Symbols/Industrial/HmiStateButton.qml">Nova/HMI/Symbols/Industrial/HmiStateButton.qml</file>
+    <file alias="Nova/HMI/Symbols/Composite/ElectrolyticCell.qml">Nova/HMI/Symbols/Composite/ElectrolyticCell.qml</file>
+    <file alias="Nova/HMI/Canvas/qmldir">Nova/HMI/Canvas/qmldir</file>
+    <file alias="Nova/HMI/Canvas/Viewport.qml">Nova/HMI/Canvas/Viewport.qml</file>
+    <file alias="Nova/HMI/Canvas/SelectionOverlay.qml">Nova/HMI/Canvas/SelectionOverlay.qml</file>
+    <file alias="Nova/HMI/Canvas/RuntimeSurface.qml">Nova/HMI/Canvas/RuntimeSurface.qml</file>
+    <file alias="Nova/HMI/Studio/qmldir">Nova/HMI/Studio/qmldir</file>
+    <file alias="Nova/HMI/Studio/SymbolLibraryPanel.qml">Nova/HMI/Studio/SymbolLibraryPanel.qml</file>
+    <file alias="Nova/HMI/Studio/PropertyInspector.qml">Nova/HMI/Studio/PropertyInspector.qml</file>
+    <file alias="Nova/HMI/Studio/DropGhost.qml">Nova/HMI/Studio/DropGhost.qml</file>
+    <file alias="Nova/HMI/Studio/LayerTreePanel.qml">Nova/HMI/Studio/LayerTreePanel.qml</file>
+    <file alias="Nova/HMI/Studio/ScreenTabBar.qml">Nova/HMI/Studio/ScreenTabBar.qml</file>
+    <file alias="Nova/HMI/Studio/StudioShortcutHandler.qml">Nova/HMI/Studio/StudioShortcutHandler.qml</file>
+    <file alias="Nova/HMI/Studio/CommandPalette.qml">Nova/HMI/Studio/CommandPalette.qml</file>
+  </qresource>
+</RCC>

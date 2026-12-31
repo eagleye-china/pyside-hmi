@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_multi_trend",
+  "kind": "Industrial",
+  "category": "工业趋势",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiMultiTrend.qml",
+  "displayName": "多通道实时趋势",
+  "thumbnail": "icons/trend.svg",
+  "defaultSize": { "w": 400, "h": 220 },
+  "ports": [],
+  "properties": {
+    "channels": { "type": "var", "default": [], "group": "数据" },
+    "xRange": { "type": "number", "default": 60, "group": "量程" },
+    "yMin": { "type": "number", "default": 0, "group": "量程" },
+    "yMax": { "type": "number", "default": 100, "group": "量程" },
+    "gridLines": { "type": "number", "default": 4, "group": "外观" },
+    "showLegend": { "type": "bool", "default": true, "group": "外观" },
+    "title": { "type": "string", "default": "实时趋势", "group": "常规" }
+  },
+  "bindings": { "channels": "tag:multi" },
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "graphic", "label": "多通道实时趋势图" },
+  "perf": { "maxInstances": 60, "flags": ["viewport-cullable", "canvas-rendered", "high-cost"] },
+  "dependencies": []
+}

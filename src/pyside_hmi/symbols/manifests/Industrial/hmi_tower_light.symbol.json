@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_tower_light",
+  "kind": "Industrial",
+  "category": "状态指示",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiTowerLight.qml",
+  "displayName": "三色报警塔灯",
+  "thumbnail": "icons/tower_light.svg",
+  "defaultSize": { "w": 48, "h": 120 },
+  "ports": [],
+  "properties": {
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] },
+    "active": { "type": "bool", "default": true, "group": "状态" }
+  },
+  "bindings": { "stateSlot": "stateSlot", "active": "tag:enabled" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": {},
+  "a11y": { "role": "indicator", "label": "三色报警塔灯" },
+  "perf": { "maxInstances": 500, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

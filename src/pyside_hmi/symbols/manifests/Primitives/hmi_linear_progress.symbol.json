@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_linear_progress",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiLinearProgress.qml",
+  "displayName": "线性进度",
+  "thumbnail": "icons/progress.svg",
+  "defaultSize": { "w": 160, "h": 12 },
+  "ports": [],
+  "properties": {
+    "modelValue": { "type": "number", "default": 0.5, "group": "数据" },
+    "tint": { "type": "token", "default": "NovaTheme.primary", "group": "外观" },
+    "trackColor": { "type": "token", "default": "NovaTheme.outline", "group": "外观" },
+    "stripe": { "type": "bool", "default": false, "group": "外观" },
+    "rounded": { "type": "bool", "default": true, "group": "外观" }
+  },
+  "bindings": { "modelValue": "tag:value" },
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "meter", "label": "线性进度图元" },
+  "perf": { "maxInstances": 1000, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

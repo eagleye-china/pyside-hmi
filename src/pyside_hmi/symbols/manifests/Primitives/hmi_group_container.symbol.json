@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_group_container",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiGroupContainer.qml",
+  "displayName": "分组容器",
+  "thumbnail": "icons/group.svg",
+  "defaultSize": { "w": 260, "h": 180 },
+  "ports": [],
+  "properties": {
+    "title": { "type": "string", "default": "分组", "group": "常规" },
+    "fill": { "type": "token", "default": "NovaTheme.surface", "group": "外观" },
+    "stroke": { "type": "token", "default": "NovaTheme.outline", "group": "外观" },
+    "radius": { "type": "number", "default": 8, "group": "几何" }
+  },
+  "bindings": {},
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "container", "label": "分组容器图元" },
+  "perf": { "maxInstances": 500, "flags": ["viewport-cullable", "composite-host"] },
+  "dependencies": ["basic.hmi_rect@^1.0.0", "basic.hmi_text@^1.0.0"]
+}

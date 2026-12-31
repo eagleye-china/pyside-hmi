@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_polyline",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiPolyline.qml",
+  "displayName": "折线",
+  "thumbnail": "icons/polyline.svg",
+  "defaultSize": { "w": 160, "h": 80 },
+  "ports": [],
+  "properties": {
+    "points": { "type": "var", "default": [[0, 70], [40, 20], [80, 55], [160, 10]], "group": "几何" },
+    "stroke": { "type": "token", "default": "NovaTheme.primary", "group": "外观" },
+    "strokeWidth": { "type": "number", "default": 2, "group": "外观" },
+    "closed": { "type": "bool", "default": false, "group": "几何" }
+  },
+  "bindings": {},
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "graphic", "label": "折线图元" },
+  "perf": { "maxInstances": 1000, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

@@ -34,7 +34,6 @@ def main() -> int:
     engine.load(QUrl.fromLocalFile(str(qml_file)))
     if not engine.rootObjects():
         return -1
-    # 同步注入 root 属性：QML 侧静态可解析，零 qmllint unqualified 告警
     win = engine.rootObjects()[0]
     win.setProperty("novaPlatform", platform_name)
     win.setProperty("novaInitialColumns", initial_columns)

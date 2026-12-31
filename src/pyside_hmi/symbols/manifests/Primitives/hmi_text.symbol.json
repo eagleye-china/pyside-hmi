@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "basic.hmi_text",
+  "kind": "Primitive",
+  "category": "基础图元",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Primitives/HmiText.qml",
+  "displayName": "文本",
+  "thumbnail": "icons/text.svg",
+  "defaultSize": { "w": 160, "h": 32 },
+  "ports": [],
+  "properties": {
+    "text": { "type": "string", "default": "文本", "group": "常规" },
+    "fontSize": { "type": "number", "default": 14, "group": "外观" },
+    "color": { "type": "token", "default": "NovaTheme.textColor", "group": "外观" },
+    "align": { "type": "enum", "default": "left", "group": "外观", "choices": ["left", "center", "right"] },
+    "bold": { "type": "bool", "default": false, "group": "外观" }
+  },
+  "bindings": { "text": "tag:text" },
+  "stateSlots": [],
+  "actions": {},
+  "a11y": { "role": "text", "label": "文本图元" },
+  "perf": { "maxInstances": 2000, "flags": ["viewport-cullable"] },
+  "dependencies": []
+}

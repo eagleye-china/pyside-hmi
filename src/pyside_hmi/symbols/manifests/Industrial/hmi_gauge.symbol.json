@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "industry.hmi_gauge",
+  "kind": "Industrial",
+  "category": "工业仪表",
+  "version": "1.0.0",
+  "qmlComponent": "Nova/HMI/Symbols/Industrial/HmiGauge.qml",
+  "displayName": "圆形仪表",
+  "thumbnail": "icons/gauge.svg",
+  "defaultSize": { "w": 160, "h": 160 },
+  "ports": [],
+  "properties": {
+    "value": { "type": "number", "default": 50, "group": "数据" },
+    "minValue": { "type": "number", "default": 0, "group": "量程" },
+    "maxValue": { "type": "number", "default": 100, "group": "量程" },
+    "unit": { "type": "string", "default": "", "group": "常规" },
+    "title": { "type": "string", "default": "仪表", "group": "常规" },
+    "warningThreshold": { "type": "number", "default": 70, "group": "报警" },
+    "dangerThreshold": { "type": "number", "default": 90, "group": "报警" },
+    "decimals": { "type": "number", "default": 1, "group": "外观" },
+    "stateSlot": { "type": "enum", "default": "normal", "group": "状态", "choices": ["normal", "warning", "fault", "offline"] }
+  },
+  "bindings": { "value": "tag:value", "stateSlot": "stateSlot" },
+  "stateSlots": ["normal", "warning", "fault", "offline"],
+  "actions": {},
+  "a11y": { "role": "meter", "label": "圆形工业仪表" },
+  "perf": { "maxInstances": 300, "flags": ["viewport-cullable", "canvas-rendered"] },
+  "dependencies": []
+}
