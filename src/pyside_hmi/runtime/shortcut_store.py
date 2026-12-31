@@ -444,7 +444,7 @@ class ShortcutStore(NovaStore):
         ]
         if palette is not None:
             pairs += [
-                (palette.queryChanged, self._on_query),
+                (palette.paletteQueryChanged, self._on_query),
                 (palette.actionTriggered, self._on_action),
                 (palette.paletteClosed, self._on_close),
             ]

@@ -8,3 +8,5 @@ LayerTreePanel 1.0 LayerTreePanel.qml
 ScreenTabBar 1.0 ScreenTabBar.qml
 StudioShortcutHandler 1.0 StudioShortcutHandler.qml
 CommandPalette 1.0 CommandPalette.qml
+ProblemPanel 1.0 ProblemPanel.qml
+MacroConsole 1.0 MacroConsole.qml

@@ -29,6 +29,7 @@ Item {
     signal layerDeleted(string elementId)
     signal layersUndo()
     signal layersRedo()
+    signal layerScrolled(real delta)
 
     // ── 视图态单向绑定 ──────────────────────────────────────────────────
     readonly property var nodes: root.layers ? root.layers.nodes : []
@@ -41,6 +42,13 @@ Item {
     readonly property int total: root.layers ? root.layers.total : 0
     readonly property int hiddenCount: root.layers ? root.layers.hidden_count : 0
     readonly property int lockedCount: root.layers ? root.layers.locked_count : 0
+
+    // ── P5 行窗口化（L2 VirtualWindow 投影；delegate 复用而非全量实例化）──
+    readonly property int windowStart: root.layers ? root.layers.window_start : 0
+    readonly property int windowCount: root.layers ? root.layers.window_count : 0
+    readonly property real scrollY: root.layers ? root.layers.scroll_y : 0.0
+    readonly property bool virtualized: root.windowCount > 0
+    readonly property int rowCount: root.virtualized ? root.windowCount : root.nodes.length
 
     // ── Nova 令牌 ───────────────────────────────────────────────────────
     readonly property color surfaceToken: NovaTheme.surface
@@ -212,22 +220,29 @@ Item {
 
     // ── 图层行：选中 / 重命名 / 显隐 / 锁定 / 重排 / 删除 ─────────────────
     Repeater {
-        model: root.nodes
+        // 整数模型 + 绝对索引：窗口滑动只重算 delegate 绑定，不销毁/重建 QQuickItem。
+        model: root.rowCount
         Hmi.HmiRect {
             id: layerRow
-            required property var modelData
             required property int index
-            readonly property bool isSelected: layerRow.modelData.selected
-            readonly property color accent: root.accentColor(layerRow.modelData.accent)
+            readonly property int absoluteIndex: root.windowStart + index
+            // 结果收缩 / delegate 销毁期绑定仍可能被求值，给出完整默认值避免越界 TypeError
+            readonly property var node: layerRow.absoluteIndex < root.nodes.length
+                ? root.nodes[layerRow.absoluteIndex]
+                : ({ "elementId": "", "name": "", "kindLabel": "", "z": 0,
+                     "bindings": 0, "accent": "outlineStrong", "visible": true,
+                     "locked": false, "selected": false })
+            readonly property bool isSelected: layerRow.node.selected
+            readonly property color accent: root.accentColor(layerRow.node.accent)
             x: 8
-            y: root.rowTop + index * root.rowStride
+            y: root.rowTop + layerRow.absoluteIndex * root.rowStride - root.scrollY
             width: Math.max(80, root.width - 16)
             height: root.rowStride - 4
             fill: layerRow.isSelected ? root.focusToken : root.surfaceAltToken
             stroke: layerRow.isSelected ? layerRow.accent : root.outlineToken
             borderWidth: layerRow.isSelected ? 2 : 1
             radius: 3
-            opacity: layerRow.modelData.visible ? 1.0 : 0.55
+            opacity: layerRow.node.visible ? 1.0 : 0.55
 
             // 层级色条
             Hmi.HmiRect {
@@ -248,13 +263,13 @@ Item {
                 y: 2
                 width: Math.max(60, parent.width * 0.38)
                 height: 20
-                modelValue: layerRow.modelData.name
+                modelValue: layerRow.node.name
                 a11yLabel: "图层名称"
                 onEditingFinished: {
-                    root.layerRenamed(String(layerRow.modelData.elementId),
+                    root.layerRenamed(String(layerRow.node.elementId),
                                       String(nameEditor.modelValue))
                     nameEditor.modelValue = Qt.binding(function() {
-                        return layerRow.modelData.name
+                        return layerRow.node.name
                     })
                 }
             }
@@ -264,8 +279,8 @@ Item {
                 y: 24
                 width: Math.max(50, parent.width * 0.38)
                 height: 14
-                text: layerRow.modelData.kindLabel + " · z" + layerRow.modelData.z
-                    + " · " + layerRow.modelData.bindings + " 绑定"
+                text: layerRow.node.kindLabel + " · z" + layerRow.node.z
+                    + " · " + layerRow.node.bindings + " 绑定"
                 color: root.mutedToken
                 fontSize: 9
                 z: 1
@@ -278,14 +293,14 @@ Item {
                 y: 6
                 width: 28
                 height: 28
-                fill: layerRow.modelData.visible ? root.positiveToken : root.surfaceToken
+                fill: layerRow.node.visible ? root.positiveToken : root.surfaceToken
                 stroke: root.outlineToken
                 borderWidth: 1
                 radius: 3
                 z: 2
                 Hmi.HmiText {
                     anchors.fill: parent
-                    text: layerRow.modelData.visible ? "显" : "隐"
+                    text: layerRow.node.visible ? "显" : "隐"
                     color: root.textToken
                     fontSize: 10
                     align: "center"
@@ -293,7 +308,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onPressed: function(mouse) {
-                        root.layerVisibilityToggled(String(layerRow.modelData.elementId))
+                        root.layerVisibilityToggled(String(layerRow.node.elementId))
                         mouse.accepted = true
                     }
                 }
@@ -306,14 +321,14 @@ Item {
                 y: 6
                 width: 28
                 height: 28
-                fill: layerRow.modelData.locked ? root.warningToken : root.surfaceToken
+                fill: layerRow.node.locked ? root.warningToken : root.surfaceToken
                 stroke: root.outlineToken
                 borderWidth: 1
                 radius: 3
                 z: 2
                 Hmi.HmiText {
                     anchors.fill: parent
-                    text: layerRow.modelData.locked ? "锁" : "开"
+                    text: layerRow.node.locked ? "锁" : "开"
                     color: root.textToken
                     fontSize: 10
                     align: "center"
@@ -321,7 +336,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onPressed: function(mouse) {
-                        root.layerLockToggled(String(layerRow.modelData.elementId))
+                        root.layerLockToggled(String(layerRow.node.elementId))
                         mouse.accepted = true
                     }
                 }
@@ -348,7 +363,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onPressed: function(mouse) {
-                        root.layerReordered(String(layerRow.modelData.elementId), "forward")
+                        root.layerReordered(String(layerRow.node.elementId), "forward")
                         mouse.accepted = true
                     }
                 }
@@ -373,7 +388,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onPressed: function(mouse) {
-                        root.layerReordered(String(layerRow.modelData.elementId), "backward")
+                        root.layerReordered(String(layerRow.node.elementId), "backward")
                         mouse.accepted = true
                     }
                 }
@@ -400,7 +415,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onPressed: function(mouse) {
-                        root.layerDeleted(String(layerRow.modelData.elementId))
+                        root.layerDeleted(String(layerRow.node.elementId))
                         mouse.accepted = true
                     }
                 }
@@ -411,11 +426,24 @@ Item {
                 anchors.fill: parent
                 z: 0
                 onPressed: function(mouse) {
-                    root.layerSelected(String(layerRow.modelData.elementId),
+                    root.layerSelected(String(layerRow.node.elementId),
                                        mouse.modifiers & Qt.ControlModifier ? true : false)
                     mouse.accepted = true
                 }
             }
+        }
+    }
+
+    // 滚动意图采集（置于行区底层，行内 MouseArea 未定义 onWheel 故不拦截滚轮）
+    MouseArea {
+        x: 0
+        y: root.rowTop
+        width: root.width
+        height: Math.max(0, root.height - root.rowTop)
+        z: -1
+        onWheel: function(wheel) {
+            root.layerScrolled(-wheel.angleDelta.y)
+            wheel.accepted = true
         }
     }
 
@@ -428,5 +456,16 @@ Item {
         text: "当前画面无匹配图层"
         color: root.mutedToken
         fontSize: 11
+    }
+
+    // P5 窗口化诊断：实例化行数 / 全量行数（门禁可读取）
+    Hmi.HmiText {
+        x: 12
+        y: root.height - 16
+        width: Math.max(60, root.width - 24)
+        height: 12
+        text: "虚拟窗口 " + root.rowCount + "/" + root.total
+        color: root.mutedToken
+        fontSize: 9
     }
 }

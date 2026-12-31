@@ -9,6 +9,7 @@
 import QtQuick
 import Nova.Services
 import Nova.Design
+import Nova.Controls
 
 Item {
     id: root
@@ -21,6 +22,10 @@ Item {
     property real canvasHeight: 1080
     property real cullMargin: 0.10
     property bool animateTransitions: false
+    // P5 尺寸回写：默认关闭以保持 0.1.0 既有行为，由 Studio 显式开启
+    property bool observeResize: false
+
+    signal viewportResized(real width, real height)
 
     // ── Nova 令牌（Dogfooding：安全色/表面色不硬编码）──────────────
     readonly property color documentSurface: NovaTheme.surfaceAlt
@@ -73,6 +78,17 @@ Item {
             transformOrigin: Item.TopLeft
 
             Behavior on scale { NumberAnimation { duration: root.animateTransitions ? root.transitionMs : 0; easing.type: Easing.OutQuad } }
+        }
+    }
+
+    // 正向 Dogfooding：复用 pyside-nova Nova.Controls.NovaResizeObserver，
+    // 由 Python 侧 VirtualizationStore.attach_viewport 桥接 @action set_view_size（F-03 绕行）。
+    NovaResizeObserver {
+        target: root
+        debounce: 0
+        onResize: function(w, h) {
+            if (root.observeResize)
+                root.viewportResized(w, h)
         }
     }
 }

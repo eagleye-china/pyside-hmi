@@ -19,6 +19,7 @@ from pyside_orbit.store import NovaStore, action, computed, store
 from ..core.commands import CommandStack
 from ..core.document import ProjectDocument
 from ..core.layers import LAYER_GROUP_MODES, LayerController, LayerError
+from ..core.virtualization import DEFAULT_OVERSCAN, VirtualWindow
 from ..symbols.registry import SymbolRegistry
 from .selection_store import SelectionStore
 from .viewport_store import ViewportStore
@@ -44,6 +45,15 @@ class LayerStore(NovaStore):
         self.selected_count: int = 0
         self.max_z: int = -1
         self.message: str = ""
+        # P5 行窗口化状态（视图态叶子；QML 以 window_count + window_start 复用 delegate）
+        self.scroll_y: float = 0.0
+        self.row_stride: float = 46.0
+        self.viewport_height: float = 588.0
+        self.overscan: float = DEFAULT_OVERSCAN
+        self.window_start: int = 0
+        self.window_count: int = 0
+        self._virt: VirtualWindow = VirtualWindow(
+            0, self.viewport_height, self.row_stride, overscan=self.overscan)
         self._doc: ProjectDocument | None = None
         self._registry: SymbolRegistry | None = None
         self._controller: LayerController | None = None
@@ -84,6 +94,19 @@ class LayerStore(NovaStore):
             return "diagnostic"
         return f"layers:{self.group_by}:{self.query}:{len(self.nodes)}/{self.total}"
 
+    # P5 窗口化投影（只读；QML 用 window_count/window_start 复用 delegate）
+    @computed("nodes", "window_start", "window_count")
+    def window_nodes(self) -> list[dict[str, Any]]:
+        return list(self.nodes[self.window_start:self.window_start + self.window_count])
+
+    @computed("window_start", "row_stride")
+    def window_offset(self) -> float:
+        return self.window_start * self.row_stride
+
+    @computed("nodes", "window_count")
+    def instantiated(self) -> int:
+        return min(self.window_count, len(self.nodes))
+
     # ---- 内部：真相获取与刷新 -------------------------------------------
     def _require_controller(self) -> LayerController:
         if self._controller is None:
@@ -122,6 +145,7 @@ class LayerStore(NovaStore):
             self.patch(screen_id="", nodes=[], groups=[], hidden_ids=[], locked_ids=[],
                        selected_ids=[], total=0, hidden_count=0, locked_count=0,
                        selected_count=0, max_z=-1, message="")
+            self._sync_window()
             return
         try:
             snap = self._require_controller().describe(
@@ -140,6 +164,61 @@ class LayerStore(NovaStore):
             locked_count=snap.locked_count, selected_count=snap.selected_count,
             max_z=snap.max_z, message="",
         )
+        self._sync_window()
+
+    # ---- P5 窗口化编排（L2 内核为唯一投影事实源）-----------------------
+    def _sync_window(self, *, force: bool = False) -> bool:
+        """把 ``VirtualWindow`` 的投影同步到视图态叶子；返回窗口区间是否变化。"""
+        self._virt.configure(total=len(self.nodes), viewport_size=self.viewport_height,
+                             item_stride=self.row_stride, overscan=self.overscan)
+        if force:
+            self._virt.set_scroll(self._virt.scroll, force=True)
+        sl = self._virt.slice
+        changed = sl.start != self.window_start or sl.count != self.window_count
+        updates: dict[str, Any] = {}
+        if changed:
+            updates["window_start"] = sl.start
+            updates["window_count"] = sl.count
+        if changed or sl.scroll != self.scroll_y:
+            updates["scroll_y"] = sl.scroll
+        if updates:
+            self.patch(**updates)
+        return changed
+
+    @action
+    def scroll_to(self, y: float) -> float:
+        """滚动到内容坐标；窗口未越界时只更新 scroll_y，不重建 delegate。"""
+        self._virt.set_scroll(float(y))
+        self._sync_window()
+        return self.scroll_y
+
+    @action
+    def set_viewport(self, height: float) -> None:
+        if float(height) <= 0:
+            raise ValueError("viewport_height 必须为正数")
+        self.patch(viewport_height=float(height))
+        self._sync_window(force=True)
+
+    @action
+    def set_row_stride(self, stride: float) -> None:
+        if float(stride) <= 0:
+            raise ValueError("row_stride 必须为正数")
+        self.patch(row_stride=float(stride))
+        self._sync_window(force=True)
+
+    @action
+    def set_overscan(self, value: float) -> None:
+        if not 0.0 <= float(value) < 1.0:
+            raise ValueError("overscan 应在 [0, 1) 内")
+        self.patch(overscan=float(value))
+        self._sync_window(force=True)
+
+    @action
+    def ensure_visible(self, index: int) -> float:
+        """把第 index 行滚入可视区（键盘导航 / 选中联动）。"""
+        self._virt.ensure_visible(int(index))
+        self._sync_window()
+        return self.scroll_y
 
     # ---- 受控写入口（@action） ------------------------------------------
     @action
@@ -235,6 +314,16 @@ class LayerStore(NovaStore):
         self._panel_connections = list(pairs)
         return len(pairs)
 
+    def attach_scroll(self, panel: Any) -> int:
+        """P5 增量契约：单独桥接滚动意图，不改变 ``attach_panel`` 的 10 信号基线。"""
+        pair = (panel.layerScrolled, self._on_scroll)
+        pair[0].connect(pair[1])
+        self._panel_connections.append(pair)
+        return 1
+
+    def _on_scroll(self, delta: float) -> None:
+        self.scroll_to(self.scroll_y + float(delta))
+
     def detach_panel(self) -> None:
         for sig, slot in self._panel_connections:
             try:
@@ -278,4 +367,7 @@ class LayerStore(NovaStore):
         ctrl = self._controller
         return {**base, "screen": self.screen_id,
                 "controller": ctrl.diagnostics() if ctrl else None,
-                "subscribed": len(self._subscriptions)}
+                "subscribed": len(self._subscriptions),
+                "virtualization": self._virt.diagnostics(),
+                "windowNodes": len(self.window_nodes),
+                "instantiated": self.instantiated}

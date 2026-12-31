@@ -167,6 +167,43 @@ class ProbeMethodOk(NovaStore):
 - **账实校准留痕（非上游缺陷）**：门禁首跑① `ScreenTabBar.qml` 的 `NovaSelect.modelValue` 由 `activeTab().kind` 绑定驱动，切屏/刷新时 `onModelValueChanged` 误上报 `tabKindChanged`，反向污染共享命令栈与快照 → 加「仅与当前画面类型不同才上报意图」守卫后消除（`@action` 数 144→134、revision 41→40）；② 1000 行 QML delegate 全量实例化 2708 ms 与 L2 派生门禁口径不同 → 拆分指标并如实记录，未虚报达标。
 - **冻结面零漂移**：`pyside-nova` 161 / `4e1ffe57aa1352d7`、a11y 161/161、`hmi-api` 21 / `485f322758ad`；P0 图元库与 L1 源码均零修改。
 
+## P2 收官复核（2026-12-31 · 快捷键全覆盖 + 端到端验收）
+
+- **正向复用**：新增 1 个 `pyside-orbit` `@store`（`hmi:shortcuts`），沿用 `@action` 受控写、`@computed` 派生、`patch` 逐键补发与 `subscribe`（订阅 `selected_ids` + `active_screen`/`mode`）；与既有 6 个 store 经同一 `CommandStack` 编排，45 个 target 分发器与 62 动作目录一一对应。`Nova.HMI.Studio` 新增 2 个组件，复用 `pyside-nova` `NovaTheme` 令牌、`Nova.Controls.NovaInput` 与自研 `Nova.HMI.Symbols` 图元，静态扫描裸控件 / 裸 hex 均为 0。
+- **本轮未发现新上游缺陷**：无新增 F 条目；`pyside-nova` / `pyside-orbit` 源码零修改，冻结面零漂移。F-01（条件垫片）、F-03（QML 信号→`@action` 桥接）、F-04（`field_list` 改名）、F-05（`_active_screen_id` 改名）绕行在新 store 上继续有效，`violations_total=0`。
+- **自研内核打磨（非上游）**：`core/library.py` 的轻量 CJK 首字母表补约 20 个动作常用字，使命令面板拼音首字母检索对「撤销 / 命令面板 / 快捷键 / 检查器 / 适配」等词生效（`cx`→`edit.undo`、`mlmb`→`file.command_palette`、`kjj`→`tools.shortcut_help`）；既有图元检索基线不变，单测 121/121 无回归。
+- **账实校准留痕（非上游缺陷）**：① QML `signal queryChanged` 与只读属性自动生成的 `queryChanged` 变更信号重名，`qmllint` 未捕获但 QML 引擎报 `Duplicate signal name` → 改名 `paletteQueryChanged`，记录工具链静态检查与引擎行为差异；② 命令面板 Repeater 在结果数收缩、delegate 销毁期仍重算绑定导致越界 `TypeError` → 加完整默认 `entry` 后运行时 ERROR 0；③ `ShortcutStore._after_stack` 在撤销「新建画面」后未回写 `viewport.active_screen`，造成后续 action 以悬空画面 id 调用 → 由 `ScreenTabsStore.refresh()` 解析有效落位并回写；④ 端到端脚本 `align_element` 未先选中目标元素（检查器选中即联动）→ 对齐前经 `SelectionStore.select` 选中，修复后重建画面 5/5 语义一致，未把脚本缺陷虚报为引擎问题。
+- **冻结面零漂移**：`pyside-nova` 161 / `4e1ffe57aa1352d7`、a11y 161/161、`hmi-api` 21 / `485f322758ad`；P0 图元库与 L1 源码均零修改。
+
+## P5 虚拟化复核（2026-12-31 · 行窗口化 + 视口裁剪 + 对象池/帧预算）
+
+- **正向复用**：新增 1 个 `pyside-orbit` `@store("hmi:virtualization")`，沿用 `@action` 受控写、`@computed` 派生与 `patch` 逐键补发；`Viewport.qml` 复用 `pyside-nova` 的 `Nova.Controls.NovaResizeObserver`（附录 C 遗留「QML 视口尺寸需回写 `set_view_size()`」边界随之闭环），QML 尺寸信号按 F-03 绕行由 Python 侧桥接 `@action`。`LayerTreePanel.qml` / `RuntimeSurface.qml` 保持 100% `NovaTheme` 令牌 + 自研 `Nova.HMI.Symbols` 图元，裸控件 0 / 裸 hex 0。
+- **本轮未发现新上游缺陷**：无新增 F 条目；`pyside-nova` / `pyside-orbit` 源码零修改，冻结面零漂移。F-01（条件垫片）、F-03（QML 信号→`@action` 桥接）、F-04（`field_list` 改名）、F-05（`_active_screen_id` 改名）绕行在新 store 上继续有效；新增 store 的叶子名再次避开 `_<leaf>` 私有存储与 `fields` 保留字。
+- **自研内核打磨（非上游）**：`core/virtualization.py` 的 `VirtualWindow` 采用「可视区 + 缓冲带」滞回滑动（配置不变时不强制重建），使滚动在窗口覆盖范围内不换模型；`LayerStore.attach_scroll()` 作为增量契约单独桥接滚动意图，`attach_panel` 的 10 信号基线不变，既有 P2 阶段二门禁零改动回归。
+- **账实校准留痕（非上游缺陷）**：① 门禁脚本曾直接赋值 `virt.cull_margin`（绕过 `@action`），触发 `pyside-orbit` 的 `non_action_writes` 违规 → 删除该行后双 store `violations_total=0`，印证 `@action` 受控写铁律有效；② `pyside6-rcc` 把资源名编码进十六进制 `qt_resource_names` 段，明文匹配造成 28 项假阳性 → 改为同工具链重编 `resources_rc.py` 后逐字节比较；③ 帧预算累计样本口径把前一批超预算帧带入 p95 → 改为「先达标、后退化」两段，退化 `frame_ok=False` 可证伪；④ **`NovaResizeObserver` 首次尺寸变化仅记基线**（其既有观察器语义），门禁需两次 resize 才触发 `resize(w,h)` 回写；⑤ 离屏 `QT_QPA_PLATFORM=offscreen` 无渲染帧，`findChildren(QObject)` 恒 88、`children()` 恒 11，**QML Repeater 的 delegate 实体并不实例化** → 不以 QML 对象数作虚拟化证据，改以「模型规模 + `refresh`/`cull` 耗时（2708.10 → 60.95 ms，44.4×）」为可证伪口径，并在门禁输出与方案附录 I 明示边界；2000 图元 ≥30 fps、24 h soak 与真实渲染帧 delegate 计数仍需 GUI 渲染帧实测，本轮不宣称达标。
+- **冻结面零漂移**：`pyside-nova` 161 / `4e1ffe57aa1352d7`、`hmi-api` 21 / `485f322758ad`；qrc 35 项逐字节一致；`qmllint` 32 文件 0 诊断、QML 运行时 ERROR 0。
+
+## 带渲染帧性能 + P3 单垂直切片复核（2026-12-31）
+
+- **正向复用**：新增第 9 个 `pyside-orbit` `@store("hmi:engineering")`（`EngineeringStore`），沿用 `@action` 受控写、`@computed` 派生与 `patch` 逐键补发；`ProblemPanel.qml` 复用 `pyside-nova` `NovaTheme` 令牌、`Nova.Controls.NovaInput` 与自研 `Nova.HMI.Symbols` 图元，裸控件 0 / 裸 hex 0；`render_frame_harness.py` 以 Qt Quick `QQuickView.show()` + `grabWindow()` 启动真实渲染循环，补齐附录 I 遗留的「离屏无渲染帧」证据缺口。L2 内核 `engineering.py` / `nhmpack.py` 复用 `document.py` 常量、`SymbolRegistry.diff_instance/sync_instance`、`ExpressionCompiler.evaluate_bool` 与 `ProjectDocument.validate()`，不复制领域算法。
+- **本轮未发现新上游缺陷**：无新增 F 条目；`pyside-nova` / `pyside-orbit` 源码零修改，冻结面零漂移（`pyside-nova` 161 / `4e1ffe57aa1352d7`、`hmi-api` 21 / `485f322758ad`）。F-01（条件垫片）、F-03（QML 信号→`@action` 桥接）、F-04（`field_list` 改名）、F-05（`_active_screen_id` 改名）绕行在新 store 上继续有效；`EngineeringStore` 叶子名再次避开 `fields` 保留字，且**不定义任何 `_<leaf>` 同名辅助方法**，`violations_total=0`。
+- **账实校准留痕（非上游缺陷，Qt/QML 工具链与自研脚本口径）**：
+  ① **QQuickItem 必须用 `setParentItem()`**（visual parent）而非 QObject 的 `setParent()`，否则 root 不进入可视场景树，Repeater delegate 永不实例化；`QQuickRenderControl` 手动循环在 software 后端下不触发 delegate 实例化，最终以 `QQuickView.show()` + `processEvents()` 启动渲染循环、`grabWindow()` 强制同步帧坐实（`isExposed=True`、delegate `Component.onCompleted` 计数 17 / 1017）。此为附录 I「离屏无渲染帧」边界的**正向闭环**，不是上游缺陷。
+  ② **§6.2 裁剪节流必要性**：每拖拽帧同时执行视图变换 + `virt.cull()` 触发 `visible_ids` 模型重建，产生 `p95=178.36 ms` 重帧；节流后 `p95=2.212 ms`。分离变量坐实（单独 zoom/cull 均 ~2 ms），作为设计约束登记，未虚报为上游问题。
+  ③ `engineering.py` 首版自定义 `ACTION_KINDS`/角色等级与 `document.py` 契约（含 `popup`/`macro`、`guest/operator/engineer`）不一致 → 改为复用单一事实源。
+  ④ `SymbolSyncCommand` 的 `before` 快照经 `to_symbol_instance(registry)` 补齐 `knownProperties`，undo 后 `to_dict()` 多出字段 → 改用 `el.to_symbol_instance()` 保留原始默认态。
+  ⑤ `NhmPack.inspect` 把 `manifest.json` 自身纳入 entries 比对（自引用哈希不可能）→ 排除后逐条目校验；QML 信号 `var` 传 `{}` 为 `QJSValue` 而非 dict → `_resolve_target` 加 `isinstance` 守卫；门禁 static check 首版 `or` 优先级恒真 → 改纯 `and` 链，消除假 PASS；
+  ⑥ 回归环境负载下 `check_perf` 出现偶发假 FAIL，根因为 `FrameStats.diagnostics()` 对分位数 `round(4)` 而断言容差用 `1e-6` → 按输出精度校准为 `5e-4` 并连续 3 次复跑 0 FAIL，**未放宽任何性能阈值**，非上游缺陷。
+- **门禁与冻结面**：`check_perf.py` 14/14、`check_soak.py` 12/12、`p3_verify_engineering.py` 31/31、`tests/test_p3_engineering.py` 22 例、全量单测 171/171；11 套门禁 + `compileall` 全绿；`qmllint` 33 文件 0 诊断、QML ERROR 0；qrc 36 项 + `pyside6-rcc` 重编逐字节一致；`attach/detach` 退场无残影。
+
+## P3 受限宏 + P4 并行首切片复核（2026-12-31）
+
+- **正向复用**：`EngineeringStore` 继续以 `pyside-orbit` `@action` 受控写、`@computed` 派生、`patch` 一次发布承载受限宏控制台；新增 `@computed macro_gate`、11 个宏叶子与 `attach_macro_console()` 3 信号桥接，保持 `attach_panel` 4 信号基线不变（F-03 绕行模式）。`MacroConsole.qml` 复用 `pyside-nova` `NovaTheme` 令牌、`Nova.Controls.NovaInput` 与自研 `Nova.HMI.Symbols` 图元，裸控件 0 / 裸 hex 0。L2 侧 `core/macro.py` 委托 `ExpressionCompiler` 的白名单 AST、`core/communication.py` 委托 `document.py` 的 `CONNECTION_KINDS` / `QUALITY_CODES` / `SECURITY_ROLES` / `ROLE_ORDER`，不复制领域算法；`ROLE_ORDER` 由 `engineering.py` 局部派生提升至 `document.py`，成为 P3/P4 共用单一事实源。
+- **本轮未发现新上游缺陷**：无新增 F 条目；`pyside-nova` / `pyside-orbit` 源码零修改，冻结面零漂移（`pyside-nova` 161 / `4e1ffe57aa1352d7`、`hmi-api` 21 / `485f322758ad`）。F-01（条件垫片）、F-03（QML 信号→`@action` 桥接）、F-04（`field_list` 改名）、F-05（`_active_screen_id` 改名）绕行在新增叶子上继续有效；新叶子名再次避开 `fields` 保留字，且**未定义任何 `_<leaf>` 同名辅助方法**，`violations_total=0`。
+- **自研内核打磨（非上游）**：① 受限宏采用「结构化 AST 数组」而非源码字符串，表达式走既有白名单解释器，从结构上消除任意 `eval`/`exec`/调用攻击面，并叠加编译期与运行期双重预算；② `ActionPipeline` 的 `macro` 派生动作**递归回到同一管线**，使 `writeRole` / 二次确认 / 目标校验对宏内部动作同样生效；③ `EngineeringValidator` 对文档层与工程层同一 `Problem` 元组去重，避免问题面板重复计数；④ P4 的 `WriteGuard.authorize()` 把授权判定与审计落条合并在一次调用内，兑现「未授权写被拒且审计记录与业务同事务」。
+- **账实校准留痕（非上游缺陷，自研 L2/L4/QML 口径）**：① 离屏实跑发现 QML 意图信号触发 `run_macro()` 时无变量上下文，`voltage` 未定义使 `macro_gate=blocked` → 增 `attach_effects(context_provider=...)` / `_default_context()`（宿主注入优先，否则取文档变量当前值），修复后派生动作与副作用均正确；② 文档层 `ap` 与管线层 `path` 口径不一致（`.actions.clicked[0]` vs `.actions[clicked][0]`），使按 `Problem` 元组去重失效（同一 `ACTION_POPUP_TARGET` 报 2 条）→ 统一到 `document` 口径并对齐 message 措辞，去重后 1 条；③ qrc 由 36 增至 37 项，`p3_verify_engineering.py` / `p5_verify_virtualization.py` 的项数断言同步校准为 37；④ 既有 `test_macro_not_executable` 按新语义改为 `test_macro_executable_and_guard`，改为验证「macro 可执行 + 派生动作仍受守卫」而非删除断言；⑤ 后台首次回归恰逢文件持续编辑出现一次 `unittest=FAIL` 瞬态，代码稳定后完整重跑 34/34 全绿，未把编辑瞬态虚报为上游问题。
+- **门禁与冻结面**：`p3_verify_macro.py` 34/34、`p4_verify_communication.py` 12/12、`tests/test_p3_macro.py` 27 例、`tests/test_p4_communication.py` 17 例、全量单测 216/216；13 套门禁 + `compileall` 全绿；`qmllint` 34 文件 0 诊断、QML ERROR 0、qrc 37 项 + `pyside6-rcc` 重编逐字节一致；`attach/detach` 退场无残影。
+
 ## 回收机制
 
 每完成一个 P1–P6 阶段，复核本清单：已在上游修复的条目标注版本与验收结果并移除绕行代码；

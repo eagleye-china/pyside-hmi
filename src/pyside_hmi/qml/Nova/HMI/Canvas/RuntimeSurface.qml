@@ -16,6 +16,8 @@ Item {
     // ── 视图态（由 hmiTags: TagRuntimeStore / hmiRuntime: RuntimeViewStore 单向绑定）──
     property var tags: null
     property var view: null
+    // P5 可选裁剪视图态：未绑定 hmiVirtualization 时退化为全量 elementIds（存量兼容）
+    property var virtualization: null
 
     // ── Nova 令牌（安全色恒定语义由 HmiSafetyPalette 独立仲裁）────────────
     readonly property color surfaceToken: NovaTheme.surface
@@ -31,6 +33,10 @@ Item {
     readonly property var tagQualities: root.tags ? root.tags.qualities : ({})
     readonly property var resolved: root.view ? root.view.resolved : ({})
     readonly property var elementIds: root.view ? root.view.element_ids : []
+    readonly property var visibleElementIds: root.virtualization !== null
+        ? root.virtualization.visible_ids : root.elementIds
+    readonly property var visibleIndices: root.virtualization !== null
+        ? root.virtualization.visible_indices : []
     readonly property var activeAlarms: root.view ? root.view.active_alarms : []
     readonly property string qualitySummary: root.tags ? root.tags.quality_summary : "good"
     readonly property string statusText: "帧 " + (root.tags ? root.tags.frame : 0)
@@ -95,13 +101,17 @@ Item {
     // ── 配置驱动元素层：模型来自 view.element_ids，属性来自 view.resolved ──
     // 业务语义 0 行 QML：显示文本、状态槽、安全色全部来自 JSON 配置与规则求值结果。
     Repeater {
-        model: root.elementIds
+        model: root.visibleElementIds
         Item {
             id: cell
             required property var modelData
             required property int index
-            x: 20 + (index % 4) * 220
-            y: 60 + Math.floor(index / 4) * 84
+            // 裁剪后仍按全量序列的绝对索引排布示意网格，避免可见子集压缩导致位置漂移
+            readonly property int absoluteIdx: root.visibleIndices.length > index
+                ? root.visibleIndices[index] : -1
+            readonly property int absoluteIndex: cell.absoluteIdx >= 0 ? cell.absoluteIdx : index
+            x: 20 + (cell.absoluteIndex % 4) * 220
+            y: 60 + Math.floor(cell.absoluteIndex / 4) * 84
             width: 200
             height: 72
 

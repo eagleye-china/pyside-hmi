@@ -35,7 +35,20 @@ QUALITY_CODES = frozenset({"good", "bad", "uncertain"})
 ALARM_KINDS = frozenset({"discrete", "analog"})
 SIM_WAVES = frozenset({"sine", "random", "step", "manual"})
 ACTION_KINDS = frozenset({"setTag", "navigate", "popup", "macro"})
+# P3 受限宏契约：语句 op 白名单与资源上限。宏脚本是「结构化 AST 数组」而非源码
+# 字符串，core/macro.py 的 MacroEngine 与此处静态校验共用本组单一事实源。
+MACRO_OPS = frozenset({"let", "if", "setTag", "navigate", "popup", "noop"})
+MACRO_ACTION_KINDS = frozenset({"setTag", "navigate", "popup"})
+MACRO_MAX_STATEMENTS = 64
+MACRO_MAX_DEPTH = 4
+MACRO_STEP_BUDGET = 256
+MACRO_LOCALS_LIMIT = 16
+MACRO_EXPR_LIMIT = 256
+MACRO_DERIVED_LIMIT = 32
+MACRO_ACTION_DEPTH_LIMIT = 3
 SECURITY_ROLES = frozenset({"engineer", "operator", "guest"})
+# 角色等级由低到高，供 P3 动作管线与 P4 写守卫共用（单一事实源）。
+ROLE_ORDER = ("guest", "operator", "engineer")
 SOURCE_SCOPES = frozenset({"system", "project", "user"})
 PROPERTY_TYPES = frozenset({"string", "number", "bool", "token", "color", "enum", "var"})
 MAX_ELEMENTS_PER_SCREEN = 2000
@@ -978,6 +991,7 @@ class ProjectDocument:
                 spec = manifest.properties.get(key) if manifest else None
                 self._check_prop_value(value, rp + f".overrides.{key}", spec, add)
 
+        screen_kinds = {s.id: s.kind for s in self.screens}
         for trigger, actions in el.actions.items():
             if not isinstance(actions, list):
                 continue
@@ -992,12 +1006,30 @@ class ProjectDocument:
                 elif kind == "navigate" and act.get("target") not in screen_ids:
                     add(_issue("ACTION_TARGET", ap + ".target",
                                f"导航目标画面不存在: {act.get('target')!r}"))
+                elif kind == "popup" and (act.get("target") not in screen_ids
+                                          or screen_kinds.get(act.get("target")) != "popup"):
+                    add(_issue("ACTION_POPUP_TARGET", ap + ".target",
+                               f"弹窗目标不存在或非 popup 画面: {act.get('target')!r}"))
                 elif kind == "setTag" and act.get("tag") not in var_ids:
                     add(_issue("ACTION_TAG", ap + ".tag",
                                f"写变量不存在: {act.get('tag')!r}"))
                 elif kind == "macro":
-                    add(_issue("ACTION_MACRO_DEFERRED", ap,
-                               "受限宏 AST 解释器尚未落地（P3），禁止启用", severity="warning"))
+                    # P3 受限宏切片：递延警告改为静态 shape/op/语句数校验；深层
+                    # AST 白名单、表达式编译与步数预算由 core/macro.py 承担。
+                    script = act.get("script")
+                    if not isinstance(script, list) or not script:
+                        add(_issue("ACTION_MACRO_SHAPE", ap + ".script",
+                                   "受限宏脚本必须为非空语句数组"))
+                    elif len(script) > MACRO_MAX_STATEMENTS:
+                        add(_issue("ACTION_MACRO_BUDGET", ap + ".script",
+                                   f"宏语句数 {len(script)} 超出预算 {MACRO_MAX_STATEMENTS}"))
+                    else:
+                        for sidx, stmt in enumerate(script):
+                            if not isinstance(stmt, dict) or stmt.get("op") not in MACRO_OPS:
+                                bad = (stmt.get("op") if isinstance(stmt, dict)
+                                       else type(stmt).__name__)
+                                add(_issue("ACTION_MACRO_OP", ap + f".script[{sidx}]",
+                                           f"宏语句 op 非法: {bad!r}"))
 
     @staticmethod
     def _check_expression(expr: str, path: str, add: Any) -> None:

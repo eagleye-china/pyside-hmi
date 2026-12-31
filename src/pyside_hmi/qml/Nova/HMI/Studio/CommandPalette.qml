@@ -19,7 +19,7 @@ Item {
     property int maxRows: 12
 
     // ── 意图信号（ShortcutStore.attach_handler 桥接 @action 受控写）──────
-    signal queryChanged(string text)
+    signal paletteQueryChanged(string text)
     signal actionTriggered(string actionId)
     signal paletteClosed()
 
@@ -97,7 +97,7 @@ Item {
         placeholder: "中文 / 拼音首字母 / 英文 / 快捷键"
         modelValue: root.query
         a11yLabel: "命令面板检索"
-        onEditingFinished: root.queryChanged(String(queryBox.modelValue))
+        onEditingFinished: root.paletteQueryChanged(String(queryBox.modelValue))
     }
 
     // ── 结果列表：分类 / 标题 / 快捷键徽标 / 可用态 ─────────────────────
@@ -106,7 +106,12 @@ Item {
         Hmi.HmiRect {
             id: row
             required property int index
-            readonly property var entry: root.results[index]
+            // 结果收缩、delegate 销毁期间绑定仍会被求值，给出完整默认值避免越界 TypeError
+            readonly property var entry: index < root.results.length ? root.results[index] : ({
+                "id": "", "title": "", "category": "", "shortcut": "", "gesture": "",
+                "description": "", "whenLabel": "", "target": "",
+                "enabled": false, "favorite": false
+            })
             x: 8
             y: 94 + index * root.rowStride
             width: Math.max(160, root.width - 16)

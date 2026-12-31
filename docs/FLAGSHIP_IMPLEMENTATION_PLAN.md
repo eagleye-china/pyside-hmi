@@ -491,4 +491,99 @@ tests/test_shell_incubation.py        check_all.py
 | 回归与冻结面 | 全量单测 **105/105 OK**（新增 `tests/test_p3_layers_screens.py` 14 例）；P0 6/6、P1 document 6/6、viewport 13/13、selection 13/13、runtime 21/21、P2 阶段一 24/24 全绿；`pyside-nova` 161 / `4e1ffe57aa1352d7`、a11y 161/161 零漂移 |
 | Dogfooding 反向打磨 | 新增登记 **F-05**（`pyside-orbit` 0.5.0 `auto_properties` 以 `_<leaf>` 作私有存储，覆盖同名业务方法；纯 orbit 最小复现坐实，HMI 侧改名 `_active_screen_id` 绕行，L1 零修改）；F-01/F-03/F-04 绕行继续有效 |
 | 账实校准留痕 | 门禁首跑暴露 2 处：① `NovaSelect.modelValue` 绑定切屏时误触发 `tabKindChanged`，反向污染命令栈与快照 → QML 侧加「仅与当前画面类型不同才上报意图」守卫；② 1000 行 QML delegate 全量实例化 **2708.10 ms**，与 L2 派生门禁不同口径 → 拆为「L2 派生 ≤50 ms」与「QML 全量行实例化成本如实记录（P5 虚拟化优化项）」两项，未虚报达标 |
-| 边界 / 待续 | **P2 尚未收官**：快捷键全覆盖（`Ctrl+K`/`G`/`Space`/`Ctrl+D` 等）与「从空白工程拖出完整电解槽画面」端到端验收仍属后续；QML 1000 行全量实例化 2708 ms 需 P5 虚拟化/对象池优化；§8 的 P3 博途级工程未启动；未执行任何 commit / tag / 发布 |
+| 边界 / 待续 | 本行系 P2 阶段二当时的进度快照；**快捷键全覆盖与端到端验收已于附录 H 收官**，以附录 H 为准。QML 1000 行全量实例化 2708 ms 需 P5 虚拟化/对象池优化；§8 的 P3 博途级工程未启动；未执行任何 commit / tag / 发布 |
+
+## 附录 H · P2 收官 快捷键全覆盖 + 端到端验收实测（2026-12-31）
+
+> **阶段账实校准**：本批交付物为 §8 路线图 **P2 设计器核心**的最后两项「快捷键全覆盖」与
+> 「从空白拖出电解槽画面并保存/重载一致；Ctrl+Z/Y 100% 可逆」。至此 **P2 出口条件全部实测收官**。
+> §8 的 **P3「博途级工程」**（母版继承、Type/Instance 同步 UI、变量表/连接、报警引擎、
+> 动作管线、`.nhmpack`、Validator/问题面板、一致性检查）**本轮未启动**，不改写阶段表。
+
+| 项 | 实测结果 |
+|---|---|
+| L2 快捷键内核 | `core/shortcuts.py`（纯 Python 零 Qt）：`KeyCombo`/`parse_chord`/`parse_sequence` 规范化与别名（`↑`→`Up`、`Cmd`→`Meta`、`Ctrl+Plus`→`Ctrl+=`）；`StudioAction` + `ACTION_CATALOG` **62 动作 / 8 分组**，覆盖当前已实现的全部菜单与工具条动作；`ShortcutMap` 构造期**冲突硬失败**与序列/前缀解析；`CommandPalette` 中文/拼音首字母/英文/分类/快捷键 AND 模糊检索 + 最近使用置顶；`ShortcutController` 多段 chord 累积、`when` 上下文守卫（9 类）与诊断 |
+| 快捷键覆盖 | **36 组 chord 绑定 + 2 种指针手势**；§6.1 明确列举的 `Ctrl+K`/`G`/`Space+拖拽`/`Ctrl+滚轮`/`↑↓←→`/`Tab`/`Ctrl+D`/`Ctrl+Z`/`Ctrl+Y`/`F5` 全部落地，门禁对 25 组按键逐一实测；`Ctrl+Shift+Z` 备用重做、`Ctrl+N`/`Ctrl+W`/`Ctrl+Tab`/`Ctrl+1`/`F1`/`F7` 等扩展快捷键同步落地 |
+| L4/L5 视图态与分发 | `runtime/shortcut_store.py`（`@store("hmi:shortcuts")`，10 叶子 + 2 `@computed`，`subscribe` 选中/画面/模式双联动）；`_DISPATCH` **45 个 target** 与目录一一对应，所有动作经其它面板 store 的 `@action` 受控写 → 共享 `CommandStack`；`bind` 注入全套 7 个 store；`when` 守卫、recent/last_action/message 留痕、撤销后视口回写编排 |
+| QML 组件 | `qml/Nova/HMI/Studio/` 增 `StudioShortcutHandler.qml`（`Keys.onPressed` → 规范化 combo 信号、Space 平移态、Ctrl+滚轮锚点缩放、`emitKey/emitZoom/emitPan` 注入口）与 `CommandPalette.qml`（`NovaInput` 检索 + 结果行/快捷键徽标/可用态/最近使用）；qmldir/qrc 重编（**35 项逐文件一致**）；全量静态扫描：Studio 7 组件 `NovaTheme` 令牌 57 处、`Nova.Controls` 9 处、自研图元 92 处，裸控件 0 / 裸 hex 0 |
+| 交互闭环 | QML 键盘/面板信号 → `@action` → L2 解析/检索 → 跨 store 分发 → 共享 CommandStack 最小补丁 → `NovaStore` 单向绑定 → QML 刷新；7 组件全信号桥接 **6+9+4+10+9**，指针手势经 handler 信号接入 `@action` |
+| 端到端验收 | `scripts/p2_verify_shortcuts_e2e.py` **44/44 PASS**：从空白工程（1 空画面）经命令面板 + **5 次完整拖放链路**（begin/update/commit）+ 检查器 29 次字段/绑定提交，重建的 `cell_1` 画面与 `cell_1_full.json` 参考画面 **5/5 元素几何/props/bindings 逐项一致**；25 组快捷键与 2 手势逐一实测；`Ctrl+S` 保存/重载一致；**全量 Ctrl+Z（40 条命令）回到空白工程、全量 Ctrl+Y 回到最终快照，100% 可逆** |
+| 门禁汇总 | 全量单测 **121/121 OK**（新增 `tests/test_p2_shortcuts.py` 16 例）；八套离屏门禁全绿（P0 6/6、P1 document 6/6、viewport 13/13、selection 13/13、runtime 21/21、P2 阶段一 24/24、P2 阶段二 29/29、P2 收官 44/44）；`qmllint` **32 文件 0 诊断**、QML 运行时 ERROR 0；62 动作全目录分发可达零硬失败 |
+| 性能实测 | 全量 Ctrl+Z **390.3 ms** / Ctrl+Y **326.9 ms**（40 条最小补丁命令，含各面板视图态联动）；62 动作全目录分发 **1667.3 ms**（含每次 62 结果重算，非 P5 帧率口径，如实记录） |
+| 回归与冻结面 | `pyside-nova` 161 / `4e1ffe57aa1352d7`、a11y 161/161、`hmi-api` 21 / `485f322758ad` 零漂移；`compileall` OK；7 个 store `violations_total=0`，`attach/detach` 退场无残影 |
+| Dogfooding 反向打磨 | **本轮未发现新上游缺陷**，F-01/F-03/F-04/F-05 绕行继续有效；L1 源码零修改。自研 L2 打磨：补全 `core/library.py` 轻量 CJK 首字母表约 20 个动作常用字（`cx`→撤销、`mlmb`→命令面板、`kjj`→快捷键速查可检索） |
+| 账实校准留痕 | ① 门禁首跑 `align_element` 未先选中目标元素，检查器「选中即联动」使编辑误落最后一个选中图元 → 对齐每个元素前经 `SelectionStore.select` 选中，修复后 5/5 语义一致；② 撤销「新建画面」后 `viewport.active_screen` 悬空，后续 `screen.*` 动作报「画面不存在」→ `_after_stack` 由 `ScreenTabsStore.refresh()` 解析有效落位并回写视口；③ QML `signal queryChanged` 与只读属性自动变更信号重名（qmllint 未捕获、引擎报 `Duplicate signal name`）→ 改名 `paletteQueryChanged`；④ 命令面板结果收缩时 delegate 销毁期绑定重算越界 → 加完整默认 `entry`，运行时 ERROR 0；⑤ `Ctrl+Tab` 循环切回首画面属预期，断言口径改为「active 变化」，未虚报缺陷 |
+| 边界 / 待续 | **P2 设计器核心收官**：图元库拖拽、8 手柄缩放、吸附/对齐分布、图层树、属性检查器、CommandStack Undo/Redo、多画面标签、快捷键全覆盖、空白工程端到端验收均已实测。§8 的 **P3 博途级工程未启动**；QML 1000 行全量实例化 2708 ms 与 2000 图元帧率 / 24 h soak 属 P5 产业化性能；未执行任何 commit / tag / 发布。**本行系 P2 收官当时的进度快照；P5 虚拟化第一刀已于附录 I 落地，以附录 I 为准** |
+
+## 附录 I · P5 虚拟化性能优化第一刀实测（2026-12-31）
+
+> **阶段账实校准**：本批交付物为 §8 路线图 **P5「产业化性能」的虚拟化第一刀**（行窗口化 + 视口裁剪/缓冲带 + 对象池/帧预算 + `NovaResizeObserver` 尺寸回写），**不是 P5 全阶段收官**：C++ QSG 可选渲染、管道路由、历史趋势、模板市场、精简 Runtime 打包均未启动；§8 P5 的「2000 图元缩放/拖拽 ≥30 fps」「24 h soak 内存漂移 <5%」「三主题视觉基线通过」尚未在带渲染帧的环境实测，按 §9.6 口径不宣称达标。§8 阶段表与 §9 边界条款均未改写。
+
+| 项 | 实测结果 |
+|---|---|
+| L2 虚拟化内核 | `core/virtualization.py`（纯 Python 零 Qt）：`VirtualWindow`（`core_rows + 2*overscan_rows` 容量、10% 缓冲带、**滞回阈值滑动**、`ensure_visible`）、`WindowSlice`、`ObjectPool`（数据槽复用率统计）、`FrameStats`（p50/p95/p99 与 16.7 ms 预算判定）、`cull_rects` / `cull_ratio`（委托 `Rect.intersects`）；几何与分位数算法不复制领域语义 |
+| L4 视图态 | `runtime/layer_store.py` 增 6 个窗口叶子 + 3 个 `@computed`（`window_nodes` / `window_offset` / `instantiated`）与 `scroll_to` / `set_viewport` / `set_row_stride` / `set_overscan` / `ensure_visible` 受控写；新增 `@store("hmi:virtualization")` 的 `VirtualizationStore`（裁剪编排、对象池、帧预算、`set_view_size` 回写）；`attach_scroll()` 增量桥接保持 `attach_panel` 10 信号基线不变 |
+| QML 接线 | `LayerTreePanel.qml` 行 `Repeater` 由全量 `nodes` 改为 `window_count` + `window_start` 绝对索引模型（窗口滑动只重算 delegate 绑定，整数模型不换）；加 `layerScrolled` 滚动意图采集；`RuntimeSurface.qml` 可选绑定 `virtualization.visible_ids` / `visible_indices`（未绑定退化为全量，存量兼容）；`Viewport.qml` 以 `observeResize` 开关挂 `Nova.Controls.NovaResizeObserver`，闭环附录 C 遗留的 `set_view_size()` 回写边界 |
+| 性能实测（行窗口化） | 1000 行 `layers.refresh()` 由附录 G 基线 **2708.10 ms → 60.95 ms（44.4×）**；`window_count=17`（`core=13 + 2×overscan=2`），全量节点 1005、QML 行 17；窗口投影与 L2 `VirtualWindow`、Python/QML 首行三项一致；小滚动不滑动窗口，大滚动/`ensure_visible`/检索过滤/`overscan` 配置后窗口语义均实测 |
+| 性能实测（视口裁剪） | 2000 图元 `cull` **41.80 ms**（≤50 ms），可见矩形 `640×480` + 10% 缓冲带下 `kept=185`（保留率 0.0925）；L2 `cull_rects` / `ViewportStore.cull` / `VirtualizationStore.visible_ids` **三方逐 ID 一致**；`visible_indices` 与全量索引一致；视口平移后重新裁剪 185→224 且 QML 同步刷新 |
+| 对象池 / 帧预算 | 8 个数据槽 10 帧：`created=8`、`reused=72`、复用率 **0.900**、`peak=8`；100 帧含 4 帧 40 ms → `p95=1.00 ms`、`frame_ok=True`；再 100 帧含 20 帧 40 ms → `p95=40.00 ms`、`frame_ok=False`、`budget_hits=24`，退化可证伪 |
+| 尺寸回写 | `NovaResizeObserver` 首次尺寸变化仅记基线、第二次触发 `resize(w,h)`；桥接 `@action set_view_size` 后 `viewport 420×300`、store 同步、重裁剪 `kept=99`；非法尺寸给出诊断且不污染视口 |
+| 离屏门禁 | `scripts/p5_verify_virtualization.py` **33/33 PASS**：八套既有门禁 + 全量单测 + `compileall` 全绿；`tests/test_p5_virtualization.py` 28 例，全量单测 **149/149 OK**；`qmllint` **32 文件 0 诊断**、QML 运行时 ERROR 0、8 store `violations_total=0`、`attach/detach` 无残影、`@action` 审计链 240 动作 |
+| Dogfooding 正向复用 | Studio + Canvas 10 组件静态扫描：`NovaTheme` 令牌 74 处、自研 `HmiRect`/`HmiText` 104 处、`Nova.Controls` 9 处、`NovaResizeObserver` 1 处，裸控件 0 / 裸 hex 0；qrc 35 项 + `pyside6-rcc` 重编逐字节一致；`pyside-nova` 161 / `4e1ffe57aa1352d7`、`hmi-api` 21 / `485f322758ad` 零漂移 |
+| 账实校准留痕 | 门禁首跑暴露 4 处：① 门禁脚本直接写 `virt.cull_margin` 触发 `non_action_writes` 违规 → 删除该行后双 store 违规 0；② rcc 资源名编码在十六进制 `qt_resource_names` 段，明文匹配产生 28 项假阳性 → 改为同工具链重编逐字节比较；③ 帧预算累计样本口径把前批超预算帧带入 p95 → 改为「先达标后退化」两段；④ 离屏无渲染帧、`findChildren(QObject)` 恒 88，delegate 实体不实例化 → **不以 QML 对象数作证据**，改以「模型规模 + refresh/cull 耗时」为可证伪口径并在门禁输出明示边界 |
+| 边界 / 待续 | **P5 虚拟化第一刀落地**：§6.2 的窗口化/裁剪/对象池/帧预算与附录 C 的 `NovaResizeObserver` 回写均已实测。§8 P5 全阶段未收官；2000 图元 ≥30 fps、10 Hz 帧时间 p95、24 h soak、三主题视觉基线、C++ QSG 可选渲染、真实渲染帧 delegate 计数需 GUI 渲染帧实测；`RuntimeSurface` 仍为配置驱动的示意网格布局（按绝对索引排布，非文档几何定位）；§8 的 P3 博途级工程未启动；未执行任何 commit / tag / 发布。**本行系 P5 虚拟化第一刀当时的进度快照；带渲染帧实测已由附录 J 闭环，P3 单垂直切片已由附录 K 启动，以附录 J / K 为准** |
+
+## 附录 J · 带渲染帧的帧率与 24 h soak 实测（2026-12-31）
+
+> **口径突破**：附录 I 的八套离屏门禁以 `QQmlComponent.create()` + `processEvents()` 加载 QML，不启动 Qt 渲染循环，QML `Repeater` delegate 实体不实例化（`findChildren(QObject)` 恒为常量），故按 §9.6 未宣称 2000 图元帧率达标。本轮新增 `scripts/render_frame_harness.py`，以 `QQuickView.show()` + `QGuiApplication.processEvents()` 在 `QT_QPA_PLATFORM=offscreen` / `QT_QUICK_BACKEND=software` 下启动**真实 Qt Quick 渲染循环**，以 `QQuickWindow.grabWindow()` 强制同步渲染帧；delegate 实例化由 QML 侧 `Component.onCompleted` 精确计数，帧耗时取 `grabWindow()` 墙钟时间。
+>
+> **边界（不虚报）**：software 后端 + offscreen 平台、无 GPU / 无窗口合成器 / 无真实显示刷新率；折算 fps 为场景图 CPU 渲染成本倒数，仅作同环境可复现的相对证据，不等同于生产 GPU 帧率；三主题视觉基线与真实 GPU 帧率仍未实测。
+
+| 项 | 实测结果 |
+|---|---|
+| 新增门禁 | `scripts/check_perf.py`（§8 统一门禁命令集）**14/14 PASS**、`scripts/check_soak.py` **12/12 PASS**；共享 `scripts/render_frame_harness.py`（`RenderFrameHarness` / `frame_stats` / `rss_bytes` / `gc_baseline`） |
+| 真实渲染循环证据 | `isExposed=True`、首帧 `175.11 ms`（含 delegate 实例化/场景图构建）、`grabWindow()` 返回 `1200×720` 非空图像；2000 图元下窗口化 `rowCount=17`、全量节点 2005；`Component.onCompleted` 计数 17 行 → `created=17`，1000 行 → 累计 `1017`（累计口径，含首轮 17） |
+| delegate 实例化成本 | 窗口化 17 行首帧 `1.36 ms` vs 全量 1000 行 `31.23 ms`（**23.0×**）；全量 1000 delegate 稳态帧 `p50=0.108 ms`。附录 I 遗留的「真实渲染帧 delegate 计数」边界由此闭环 |
+| 2000 图元缩放/拖拽 | 60 帧交替 `zoom_at` / `pan_by` + 手势前后各一次裁剪：`p50=1.396 ms → 716 fps`、`p95=2.212 ms`、`p99=2.338 ms`、`max=2.358 ms`、**超预算帧 0/60**；≥30 fps 与 p95 ≤16.7 ms 两项量化目标在 software 渲染帧口径下实测达标 |
+| 10 Hz 数据刷新 | 100 帧（每帧 `tags.tick(0.1)` + `view.refresh()` + 渲染帧）：`p50=2.209 ms`、`p95=3.310 ms`、`p99=3.519 ms`、**超预算 0/100**，p95 ≤16.7 ms 达标 |
+| 分位数单一事实源 | `core.virtualization.FrameStats`（线性插值 percentile）与 harness `frame_stats` 同源：`L2 p95=2.212 ms` ≡ `harness p95=2.212 ms`；修正了 harness 首版 nearest-rank 口径微差，并按 `diagnostics()` 的 `round(4)` 输出将断言容差校准为 `5e-4`（连续 3 次复跑 0 FAIL，消除环境负载下的偶发假失败） |
+| **裁剪节流必要性（反向证据）** | 违反 §6.2「拖拽只更新合成层」在**每帧同时**执行视图变换 + `virt.cull()`：12 帧 `p95=178.36 ms`、超预算 3/12；节流后 `p95=2.212 ms`。分离变量实测：单独 zoom 或 cull 均 ~2 ms，重帧源自二者叠加触发 `visible_ids` 模型重建。**结论：裁剪必须节流，不可每拖拽帧执行**；该证据作为设计约束留痕，不作达标判定 |
+| 24 h soak 加速等效 | **`SOAK_EQUIV_SECONDS=86400`**、1200 迭代 × 72 s/迭代、10 tick/迭代、合帧压缩比 72:1、原始采样等效 864000 次；墙钟 **76.4 s**、加速 **1131×**。**明确标注为累计操作负载次数等效的加速压力测试，非 24 h 墙钟挂机**，不覆盖时间相关定时器漂移与 OS 级内存碎片演化 |
+| soak 内存漂移 | GC 后基线 `175.46 MB`，末段 `176.15 MB` → **漂移 0.393%**、峰值漂移 0.797%（阈值 5%）；首段 `176.64 MB` → 末段 `176.15 MB` 无单调增长；`tracemalloc` 漂移 10.4%、GC 对象漂移 0.623%；**QML 对象数基线/最大/末值 = 115/115/115**，渲染帧 delegate 无泄漏 |
+| soak 可证伪 | 人为保留 80 MB 引用 → 漂移 **46.17% ≥5% 被检出**；释放后回落 **0.394%**，判定非偶发；对象池复用率 0.999、5 store 违规 0 |
+| 治理门禁 | `qmllint` 33 文件 0 诊断、QML 运行时 ERROR 0、`render_frame_harness` 期间各 store `violations_total=0`；`check_perf` 与 `check_soak` 均纳入 `p3_verify_engineering.py` 回归清单 |
+| 边界 / 待续 | **§6.2 的 2000 图元 ≥30 fps、10 Hz 帧时间 p95、24 h soak 漂移、真实渲染帧 delegate 计数已在带渲染帧环境实测**（software 口径），附录 I 相应「需 GUI 渲染帧实测」边界闭环。仍未达标/未测：三主题视觉基线、真实 GPU 生产帧率、24 h 墙钟挂机；§8 P5 全阶段（C++ QSG、管道路由、历史趋势、模板市场）未收官 |
+
+## 附录 K · P3 博途级工程单垂直切片实测（2026-12-31）
+
+> **阶段账实校准**：本批为 §8 **P3「博途级工程」按 §9.3「先用 P3 单垂直切片验证」** 的首个切片，**不是 P3 全阶段收官**：受限宏（`popup`/`macro`）、完整母版继承 UI、变量表/连接编辑器、报警确认历史仍属后续切片。§8 阶段表与 §9 边界条款均未改写。
+
+| 项 | 实测结果 |
+|---|---|
+| L2 内核 | `core/engineering.py`（纯 Python 零 Qt）：`MasterInheritance`（继承链/环检测/继承元素只读投影/`snapshot`+`sync` 增量同步）、`TypeInstanceDiff`（`preview`/`follow` 委托 `SymbolRegistry.diff_instance`/`sync_instance`，`SymbolSyncCommand` 经 `CommandStack` 可逆）、`AlarmEngine`（离散/模拟量，条件委托 `ExpressionCompiler.evaluate_bool`，质量码 bad/uncertain 抑制）、`ActionPipeline`（navigate/setTag 校验与执行，二次确认与 `writeRole` 不可关闭）、`EngineeringValidator`（聚合 `ProjectDocument.validate()` + 工程检查，输出可定位到元素的 `Problem`）、`Problem` 摘要；`core/nhmpack.py`（zip + manifest + SHA-256，解包做路径穿越/条目数/大小上限/逐条目哈希校验） |
+| L4 视图态 | 新增 `@store("hmi:engineering")` 的 `runtime/engineering_store.py`：18 个叶子 + `@computed("problems","query") visible_problems` / `@computed("error_count","problem_count") gate`；`bind`/`refresh`/`set_query`/`preview_type`/`follow_type`/`sync_master`/`evaluate_alarms`/`pack`/`inspect_pack`/`run_actions` 受控写；`attach_panel` 桥接 4 个 QML 意图信号（F-03 绕行）；`_resolve_target` 支持「空 target 视为库类型版本升级」意图 |
+| QML | `Nova.HMI.Studio/ProblemPanel.qml`：问题列表（`@computed visible_problems`）、摘要与 gate、母版链、类型差异/报警/变量/连接/画面计数、工程包指纹、筛选与「重新检查 / 同步母版 / 类型差异预览」意图按钮；100% `NovaTheme` 令牌 + `Nova.Controls.NovaInput` + 自研 `Nova.HMI.Symbols`，裸控件 0 / 裸 hex 0；`qmldir` / `resources.qrc`（**36 项**）/ `resources_rc.py` 同步，`pyside6-rcc` 重编逐字节一致 |
+| §8 P3 验收①「改库类型版本后实例差异预览与跟随正确」 | 面板 `typePreviewRequested` → `preview_type` 得 `1.1.0` 差异（`changed=['bold','fontSize','text']`）且**不写文档**（版本仍 `1.0.0`）；`follow_type` 经 `SymbolSyncCommand` 更新至 `1.1.0`、栈深 1；`Ctrl+Z` 撤销后版本回 `1.0.0` 且 `to_dict()` 与参考工程逐项一致（快照零漂移） |
+| §8 P3 验收②「地址冲突/未绑定/表达式错可定位到元素」 | 注入 `cell_gauge.bindings.value="unknown_var"` → `BINDING_TAG_MISSING` 问题 `screen=cell_1`、`element=cell_gauge`，面板 gate `clean→blocked`；`@computed` 过滤命中 1 项与 QML `visibleCount` 一致；修复后 `problemRefreshRequested` → gate 回 `clean` |
+| 母版 / 报警 / 动作 / 工程包 | 母版增 1 元素 → `sync` 报 `added=['master_badge']`、影响 `['cell_1']`，面板同步意图信号刷新诊断；报警 analog+discrete 命中 2 条（优先级 5/2），`quality=bad` 本帧抑制 `high_voltage`；动作管线参考工程 0 问题，`operator` 写 `engineer` 权限被拒；`.nhmpack` 往返 `to_dict()` 一致、SHA `0a2b277c404d`、包 2027 B，ZIP `../evil.txt` 路径穿越被拦截 |
+| 离屏门禁 | `scripts/p3_verify_engineering.py` **31/31 PASS**（修复 1 处 QML `QJSValue` 参数类型守卫后复跑全绿）；`tests/test_p3_engineering.py` **22 例**，全量单测 **171/171 OK**；11 套门禁（八套既有 + `p5_verify_virtualization` + `check_perf` + `check_soak`）+ `compileall` 全绿；`qmllint` 33 文件 0 诊断、QML ERROR 0、`EngineeringStore` `violations_total=0`、`@action` 审计链 12 动作、`attach/detach` 无残影 |
+| Dogfooding 正向复用 | Studio + Canvas 11 组件静态扫描：`NovaTheme` 令牌 84 处、自研图元 125 处、`Nova.Controls` 10 处、`NovaResizeObserver` 1 处，裸控件 0 / 裸 hex 0；`pyside-nova` 161 / `4e1ffe57aa1352d7`、`hmi-api` 21 / `485f322758ad` 零漂移；L2 内核复用 `document.py` 常量（`ACTION_KINDS` / `SECURITY_ROLES`）与 `SymbolRegistry` / `ExpressionCompiler`，不复制领域算法 |
+| 账实校准留痕 | ① `engineering.py` 首版自定义 `ACTION_KINDS`/角色等级与 `document.py` 契约不一致 → 改为复用 `ACTION_KINDS`/`SECURITY_ROLES` 单一事实源，`popup`/`macro` 归受限宏后续切片；② `SymbolSyncCommand` 的 `before` 快照经 `to_symbol_instance(registry)` 补齐 `knownProperties`，undo 后 `to_dict()` 多出字段 → 改用 `el.to_symbol_instance()` 保留原始默认态，可逆性单测通过；③ `NhmPack.inspect` 把 `manifest.json` 自身纳入 `entries` 比对（自引用哈希不可能）→ 排除 manifest 后逐条目校验；④ 门禁 QML 信号 `var` 传 `{}` 为 `QJSValue` 而非 Python dict → `_resolve_target` 加 `isinstance(target, dict)` 守卫；⑤ 门禁 static check 首版 `or` 优先级导致恒真 → 改为纯 `and` 链，消除假 PASS；⑥ `check_perf` 的 `FrameStats.diagnostics()` 分位数为 `round(4)`，断言容差 `1e-6` 在系统负载下产生偶发假 FAIL → 按输出精度校准为 `5e-4` 并连续 3 次复跑验证稳定，未放宽性能阈值 |
+| 边界 / 待续 | **P3 单垂直切片落地**：母版增量同步、Type/Instance 差异预览与跟随、报警引擎、动作管线、`.nhmpack`、Validator/问题面板均已实测；§8 P3 全阶段未收官（受限宏、完整母版继承 UI、变量表/连接编辑器、报警确认历史待续）。§8 P5 全阶段与 P4 通信/RBAC 未启动；未执行任何 commit / tag / 发布 |
+
+## 附录 L · P3 受限宏后续切片 + P4 并行首切片实测（2026-12-31）
+
+> **阶段账实校准**：本批按用户「P3 后续切片和 P4 并行推进，先做 P3 受限宏那部分」交付。主交付为 §8 **P3「受限宏（`popup`/`macro`）后续切片」**完整闭环；同时**并行启动** §8 **P4「通信与安全」的 L2 内核首切片**（groundwork）。二者**均非各自全阶段收官**：§8 P3 尚余完整母版继承 UI、变量表/连接编辑器、报警确认历史；§8 P4 尚余真实 Modbus TCP / MQTT / OPC UA 适配器、报警确认/历史、`check_cve.py` 依赖审计、QML 通信面板与 RBAC 界面。§8 阶段表与 §9 边界条款均未改写。
+
+| 项 | 实测结果 |
+|---|---|
+| P3 L2 受限宏内核 | 新增 `core/macro.py`（纯 Python 零 Qt）：**宏脚本即结构化 AST 数组**，语句 op 白名单 `let / if / setTag / navigate / popup / noop`（无循环/跳转/函数定义/任意调用/属性访问）；表达式全委托 `ExpressionCompiler` 的 `ast.parse` + 节点白名单并复核禁止记号，禁 `eval`/`exec`；编译期护栏（语句数 64 / 嵌套深度 4 / 表达式长度 256 / 标识符词法 / 字面量类型 / 字段形状），运行期护栏（步数预算 256 / 局部槽 16 / 派生动作 32），`MacroRun` 只产出派生动作、不产生副作用；`document.py` 增加 `MACRO_OPS` 等契约常量，撤销 `ACTION_MACRO_DEFERRED` 递延警告，改为 `ACTION_MACRO_SHAPE` / `ACTION_MACRO_BUDGET` / `ACTION_MACRO_OP` / `ACTION_POPUP_TARGET` 静态校验 |
+| P3 动作管线闭环 | `engineering.py` 的 `EXECUTABLE_KINDS` 扩为 `("navigate","setTag","popup","macro")`，**覆盖 `ACTION_KINDS` 全集**；`popup` 校验目标画面 `kind=="popup"` 并经 `popup_handler` 下发；`macro` 经 `MacroEngine` 编译运行后，派生动作递归回到同一 `ActionPipeline`（`MACRO_ACTION_DEPTH_LIMIT=3`），统一施加 `writeRole` / 二次确认 / 目标存在性守卫，**权限不可绕过**；`validate()` 增加 `ACTION_MACRO_AST` 编译问题（可定位到元素）；`EngineeringValidator.check()` 对两层完全相同的 `Problem` 元组去重。`ROLE_ORDER` 提升到 `document.py` 作为 P3/P4 共用单一事实源 |
+| P3 L4 视图态 | `EngineeringStore` 增加 11 个宏叶子 + `@computed("macro_ok","macro_errors") macro_gate`；`set_macro_source` / `compile_macro` / `run_macro` / `run_popup` 受控写；`attach_effects()` 注入 writer/navigator/popup_handler/context_provider，`_default_context()` 提供只读变量上下文（宿主注入优先，否则取文档变量当前值）；新增 `attach_macro_console()` 桥接 3 个 QML 意图信号，**`attach_panel` 的 4 信号基线不变**，`detach_panel()` 共用退场列表 |
+| P3 QML | 新增 `Nova.HMI.Studio/MacroConsole.qml`：编译/运行/弹窗意图信号、规模与预算诊断、派生动作列表、gate 与错误提示；100% `NovaTheme` 令牌 + `Nova.Controls.NovaInput` + 自研 `Nova.HMI.Symbols`，裸控件 0 / 裸 hex 0；`qmldir` / `resources.qrc`（**37 项**）/ `resources_rc.py` 同步，`pyside6-rcc` 重编逐字节一致 |
+| P3 验收实测 | §6.3 动作全集：`popup_alarm` 弹窗动作下发成功、`cell_1` 非 popup 目标被拒；受限宏 `shutdown` 编译得 6 语句 / 2 表达式 / 深度 2，运行得 5 步 / 1 分支 / 2 派生动作；`operator` 运行含 `setTag` 的宏仍被 `writeRole=engineer` 拒绝、`confirm=True` 未确认被拒、`engineer`+确认后恢复 clean；`__import__('os')` / `open('x')` / `voltage.real` / `min(...)` 在编译期被拒；步数预算 5 步时 `halted=step_budget` 可证伪；注入非法宏后一致性检查得 `ACTION_MACRO_OP` + `ACTION_MACRO_AST` + `ACTION_POPUP_TARGET`，`ACTION_MACRO_AST` 定位 `screen=cell_1`、`element=cell_symbol`，`ACTION_POPUP_TARGET` 去重后仅 1 条；`.nhmpack` 含宏动作往返 `to_dict()` 一致、SHA `c54ff3a1e572`、包 2176 B |
+| P4 并行首切片 | 新增 `core/communication.py`（L2 零 Qt）：`ConnectionAdapter` 五态状态机（`offline/connecting/online/degraded/failed`）与断线降级（`offline/connecting/failed→bad`、`degraded→uncertain`、`online` 沿用传入质量码，兑现「断线灰显 + 数据无效」）；`AddressRegistry` 的 `(connection,address)->variable` 映射与 `AddressConflict` 冲突检测（与 `ProjectDocument.validate()` 的 `ADDRESS_CONFLICT` 同口径）；`WriteGuard`/`AuditEntry` 的 RBAC 写授权 + 二次确认 + **审计与业务同事务**（一次 `authorize()` 完成判定与落条，调用方仅在 `entry.ok` 时执行写回调）；`scripts/p4_verify_communication.py` 12/12 PASS、`tests/test_p4_communication.py` 17 例 |
+| 离屏门禁 | `scripts/p3_verify_macro.py` **34/34 PASS**；`tests/test_p3_macro.py` **27 例**、`tests/test_p4_communication.py` **17 例**，全量单测 **216/216 OK**；13 套门禁（11 套既有 + `p3_verify_engineering.py` + `p4_verify_communication.py`）+ `compileall` 全绿；`qmllint` 34 文件 0 诊断、QML 运行时 ERROR 0、`EngineeringStore` `violations_total=0`、`@action` 审计链 17 动作、`attach/detach` 无残影 |
+| Dogfooding 正向复用 | Studio + Canvas 12 组件静态扫描：`NovaTheme` 令牌 94 处、自研图元 146 处、`Nova.Controls` 11 处、`NovaResizeObserver` 1 处，裸控件 0 / 裸 hex 0；`pyside-nova` 161 / `4e1ffe57aa1352d7`、`hmi-api` 21 / `485f322758ad` 零漂移；L2 内核复用 `document.py` 常量、`ExpressionCompiler`、`SymbolRegistry` 与 `ProjectDocument.validate()`，不复制领域算法 |
+| 账实校准留痕 | ① 离屏实跑发现 QML 意图信号触发的 `run_macro()` 缺变量上下文，`voltage` 未定义致 `macro_gate=blocked` → 增 `attach_effects(context_provider=...)` / `_default_context()`，非放宽断言；② 文档层 `ap` 与管线层 `path` 口径不一致（`.actions.clicked[0]` vs `.actions[clicked][0]`），使 `Problem` 元组去重失效（2 条）→ 统一到 `document` 口径并对齐 message 措辞，去重后 1 条；③ qrc 由 36 增至 37 项，`p3_verify_engineering.py` / `p5_verify_virtualization.py` 的项数断言同步校准为 37 并加 `MacroConsole` 登记检查；④ 角色等级原在 `engineering.py` 局部派生，为 P3/P4 共用提升至 `document.ROLE_ORDER` 单一事实源；⑤ 后台首次回归恰逢文件持续编辑，出现一次 `unittest=FAIL` 瞬态，代码稳定后完整重跑 34/34 全绿；⑥ 既有 `test_macro_not_executable` 按新语义改为 `test_macro_executable_and_guard`，未删除断言而改为验证「可执行 + 仍受守卫」 |
+| 边界 / 待续 | **P3 受限宏切片落地**（`popup`/`macro` 已闭环，非 P3 全阶段收官）；**P4 仅 L2 内核首切片并行启动**（真实协议适配器、报警确认历史、`check_cve.py`、QML 通信面板与 RBAC 界面待续）。§8 P5 全阶段、C++ QSG、三主题视觉基线、真实 GPU 帧率与真实 24 h 墙钟挂机仍未实测；F-01/F-03/F-04/F-05 上游正式修复仍待上游侧处理；未执行任何 commit / tag / 发布 |

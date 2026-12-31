@@ -20,7 +20,7 @@ Item {
     signal keyPressed(string combo)
     signal zoomRequested(real factor, real x, real y)
     signal panRequested(real dx, real dy)
-    signal spaceHeldChanged(bool held)
+    signal spacePanState(bool held)
 
     // Qt.Key 数值 → L2 parse_chord 可识别的主键名（Qt.Key_* = 0x01000000 + 偏移）
     readonly property var specialNames: ({
@@ -73,7 +73,7 @@ Item {
         if (combo === "Space" || combo.indexOf("Space") !== -1) {
             // Space 是「按住并拖拽平移」的修饰键，不作为普通动作上报
             root.spaceHeld = true
-            root.spaceHeldChanged(true)
+            root.spacePanState(true)
             event.accepted = true
             return
         }
@@ -84,7 +84,7 @@ Item {
     Keys.onReleased: function(event) {
         if (root.spaceHeld && root.keyName(event) === "Space") {
             root.spaceHeld = false
-            root.spaceHeldChanged(false)
+            root.spacePanState(false)
             event.accepted = true
         }
     }

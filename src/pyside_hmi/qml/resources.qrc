@@ -36,5 +36,7 @@
     <file alias="Nova/HMI/Studio/ScreenTabBar.qml">Nova/HMI/Studio/ScreenTabBar.qml</file>
     <file alias="Nova/HMI/Studio/StudioShortcutHandler.qml">Nova/HMI/Studio/StudioShortcutHandler.qml</file>
     <file alias="Nova/HMI/Studio/CommandPalette.qml">Nova/HMI/Studio/CommandPalette.qml</file>
+    <file alias="Nova/HMI/Studio/ProblemPanel.qml">Nova/HMI/Studio/ProblemPanel.qml</file>
+    <file alias="Nova/HMI/Studio/MacroConsole.qml">Nova/HMI/Studio/MacroConsole.qml</file>
   </qresource>
 </RCC>

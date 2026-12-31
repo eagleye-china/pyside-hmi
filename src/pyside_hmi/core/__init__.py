@@ -5,7 +5,10 @@ from .document import (
     ALARM_KINDS,
     CONNECTION_KINDS,
     DOCUMENT_SCHEMA_VERSION,
-    MAX_ELEMENTS_PER_SCREEN,
+    MACRO_ACTION_DEPTH_LIMIT, MACRO_ACTION_KINDS, MACRO_DERIVED_LIMIT,
+    MACRO_EXPR_LIMIT, MACRO_LOCALS_LIMIT, MACRO_MAX_DEPTH,
+    MACRO_MAX_STATEMENTS, MACRO_OPS, MACRO_STEP_BUDGET,
+    MAX_ELEMENTS_PER_SCREEN, ROLE_ORDER,
     QUALITY_CODES,
     SCREEN_KINDS,
     SECURITY_ROLES,
@@ -59,10 +62,36 @@ from .shortcuts import (  # noqa: E402
     Resolution, ShortcutController, ShortcutError, ShortcutMap, StudioAction,
     WHEN_CONTEXTS, combo_label, is_enabled, parse_chord, parse_sequence,
 )
+from .virtualization import (  # noqa: E402
+    DEFAULT_FRAME_BUDGET_MS, DEFAULT_OVERSCAN, FrameStats, ObjectPool,
+    VirtualWindow, VirtualizationError, WindowSlice, cull_ratio, cull_rects,
+)
+from .engineering import (  # noqa: E402
+    EXECUTABLE_KINDS, ActionPipeline, ActionResult, AlarmEngine,
+    AlarmEvaluation, AlarmEvent, EngineeringError, EngineeringValidator,
+    InheritedElement, InstanceDiff, MasterInheritance, MasterSyncReport, Problem,
+    SymbolSyncCommand, TypeInstanceDiff,
+)
+from .macro import (  # noqa: E402
+    MACRO_LIMITS, CompiledMacro, MacroEngine, MacroError, MacroRun,
+    MacroStatement, script_of,
+)
+from .communication import (  # noqa: E402
+    CONNECTION_STATES, AddressConflict, AddressRegistry, AuditEntry,
+    CommunicationError, ConnectionAdapter, QualitySample, WriteGuard,
+)
+from .nhmpack import (  # noqa: E402
+    MAX_ENTRIES, MAX_ENTRY_BYTES, MAX_PACK_BYTES, NHMPACK_FORMAT,
+    NHMPACK_FORMAT_VERSION, NHMPACK_MANIFEST, NHMPACK_PROJECT, NhmPack,
+    NhmPackError, PackInfo,
+)
 
 __all__ = [
     "ACTION_KINDS", "ALARM_KINDS", "CONNECTION_KINDS", "DOCUMENT_SCHEMA_VERSION",
-    "MAX_ELEMENTS_PER_SCREEN", "QUALITY_CODES", "SCREEN_KINDS", "SECURITY_ROLES",
+    "MAX_ELEMENTS_PER_SCREEN", "MACRO_ACTION_DEPTH_LIMIT", "MACRO_ACTION_KINDS",
+    "MACRO_DERIVED_LIMIT", "MACRO_EXPR_LIMIT", "MACRO_LOCALS_LIMIT",
+    "MACRO_MAX_DEPTH", "MACRO_MAX_STATEMENTS", "MACRO_OPS", "MACRO_STEP_BUDGET",
+    "QUALITY_CODES", "SCREEN_KINDS", "SECURITY_ROLES",
     "SIM_WAVES", "SOURCE_SCOPES", "TAG_TYPES", "THEMES",
     "AlarmRule", "CanvasBase", "Connection", "DocumentError", "ElementSecurity",
     "ProjectDocument", "ProjectManifest", "Screen", "ScreenElement", "ScreenGrid",
@@ -87,4 +116,17 @@ __all__ = [
     "KeyCombo", "Resolution", "ShortcutController", "ShortcutError", "ShortcutMap",
     "StudioAction", "WHEN_CONTEXTS", "combo_label", "is_enabled",
     "parse_chord", "parse_sequence",
+    "DEFAULT_FRAME_BUDGET_MS", "DEFAULT_OVERSCAN", "FrameStats", "ObjectPool",
+    "VirtualWindow", "VirtualizationError", "WindowSlice", "cull_ratio", "cull_rects",
+    "EXECUTABLE_KINDS", "ROLE_ORDER", "ActionPipeline", "ActionResult", "AlarmEngine",
+    "AlarmEvaluation", "AlarmEvent", "EngineeringError", "EngineeringValidator",
+    "InheritedElement", "InstanceDiff", "MasterInheritance", "MasterSyncReport",
+    "Problem", "SymbolSyncCommand", "TypeInstanceDiff",
+    "MACRO_LIMITS", "CompiledMacro", "MacroEngine", "MacroError", "MacroRun",
+    "MacroStatement", "script_of",
+    "CONNECTION_STATES", "AddressConflict", "AddressRegistry", "AuditEntry",
+    "CommunicationError", "ConnectionAdapter", "QualitySample", "WriteGuard",
+    "MAX_ENTRIES", "MAX_ENTRY_BYTES", "MAX_PACK_BYTES", "NHMPACK_FORMAT",
+    "NHMPACK_FORMAT_VERSION", "NHMPACK_MANIFEST", "NHMPACK_PROJECT", "NhmPack",
+    "NhmPackError", "PackInfo",
 ]
